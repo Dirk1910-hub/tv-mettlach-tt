@@ -152,4 +152,27 @@ boot();
 </script>'''  + s[s.index("</script>", i) + len("</script>"):]
 s = s.replace("admin: false, adminOpen", "mePin: '', admin: false, adminOpen", 1)
 s = s.replace("Die PIN schützt vor Versehen, nicht vor Absicht.", "Die PIN schützt vor Versehen. Nach 10 falschen Versuchen gibt es eine kurze Sperre.", 1)
+
+# Anmelde- und Verwaltungsfeld nur bei "Nächste Spiele" zeigen
+s = s.replace("  $('upcoming').hidden = state.view !== 'next';", "  $('account').hidden = state.view !== 'next';\n  $('admin').hidden = state.view !== 'next';\n  $('upcoming').hidden = state.view !== 'next';", 1)
+
+MOBILE = """@media (max-width: 640px) {
+  .tbl { padding: 12px 8px; }
+  .tbl h3, .tbl .rank, .tbl .asof { padding-inline: 4px; }
+  .tbl table { font-size: 0.72rem; }
+  .tbl th, .tbl td { padding: 4px 2px; }
+  .tbl th { font-size: 0.64rem; }
+  .tbl:not(.bil) th:nth-child(8), .tbl:not(.bil) td:nth-child(8) { display: none; }
+  .tbl.bil td:nth-child(2), .tbl.bil th:nth-child(2) { white-space: normal; overflow-wrap: anywhere; }
+  .tbl.bil .dbl td:first-child { white-space: normal; }
+  .tbl.bil .dbl td:nth-child(2), .tbl.bil .dbl th:nth-child(2) { white-space: nowrap; }
+  .tabs { gap: 6px; flex-wrap: nowrap; }
+  .tab { flex: 1 1 0; min-width: 0; padding: 6px 4px; min-height: 40px; font-size: 0.82rem; line-height: 1.15; }
+  .tabs.sub { margin-top: 6px; }
+  .hero { padding: 18px 16px 20px; min-height: 0; }
+  .hero h1 { font-size: clamp(2rem, 9vw, 2.6rem); }
+}
+"""
+s = s.replace("</style>", MOBILE + "</style>", 1)
+s = s.replace('<meta name="claude:viewport-fit-sides" content="cover">', "", 1)
 open("template-cf.html", "w", encoding="utf-8").write(s)

@@ -238,6 +238,22 @@ footer { font-size: 0.85rem; color: var(--muted); }
 .tbl tr.sum td { font-weight: 700; border-top: 2px solid var(--line); }
 .hero h1#club { cursor: pointer; width: fit-content; }
 .hero h1#club:focus-visible { outline: 3px solid var(--on-table); outline-offset: 4px; border-radius: 4px; }
+@media (max-width: 640px) {
+  .tbl { padding: 12px 8px; }
+  .tbl h3, .tbl .rank, .tbl .asof { padding-inline: 4px; }
+  .tbl table { font-size: 0.72rem; }
+  .tbl th, .tbl td { padding: 4px 2px; }
+  .tbl th { font-size: 0.64rem; }
+  .tbl:not(.bil) th:nth-child(8), .tbl:not(.bil) td:nth-child(8) { display: none; }
+  .tbl.bil td:nth-child(2), .tbl.bil th:nth-child(2) { white-space: normal; overflow-wrap: anywhere; }
+  .tbl.bil .dbl td:first-child { white-space: normal; }
+  .tbl.bil .dbl td:nth-child(2), .tbl.bil .dbl th:nth-child(2) { white-space: nowrap; }
+  .tabs { gap: 6px; flex-wrap: nowrap; }
+  .tab { flex: 1 1 0; min-width: 0; padding: 6px 4px; min-height: 40px; font-size: 0.82rem; line-height: 1.15; }
+  .tabs.sub { margin-top: 6px; }
+  .hero { padding: 18px 16px 20px; min-height: 0; }
+  .hero h1 { font-size: clamp(2rem, 9vw, 2.6rem); }
+}
 </style>
 </head>
 <body>
@@ -662,6 +678,8 @@ function render() {
   renderAdmin();
   renderTabs();
   renderViewTabs();
+  $('account').hidden = state.view !== 'next';
+  $('admin').hidden = state.view !== 'next';
   $('upcoming').hidden = state.view !== 'next';
   $('past').hidden = state.view !== 'played';
   $('tables').hidden = state.view !== 'tabelle';
