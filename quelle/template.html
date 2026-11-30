@@ -232,6 +232,10 @@ footer { font-size: 0.85rem; color: var(--muted); }
 .tbl tr.sum td { font-weight: 700; border-top: 2px solid var(--line); }
 .hero h1#club { cursor: pointer; width: fit-content; }
 .hero h1#club:focus-visible { outline: 3px solid var(--on-table); outline-offset: 4px; border-radius: 4px; }
+details.login { display: block; padding: 4px 16px 14px; }
+.login summary { cursor: pointer; padding: 12px 0; font-weight: 600; font-size: 1.05rem; }
+.login summary + * { margin-top: 4px; }
+.login > :not(summary) { margin-top: 12px; }
 .tbl.bil table:not(.dbl) th:nth-child(n+3), .tbl.bil table:not(.dbl) td:nth-child(n+3):not([colspan]) { text-align: center; }
 .tbl.bil table:not(.dbl) th:nth-child(10), .tbl.bil table:not(.dbl) td:nth-child(10) { text-align: right; }
 .tbl.bil table:not(.dbl) th:nth-child(4), .tbl.bil table:not(.dbl) td:nth-child(4) { border-left: 1px solid var(--line); }
@@ -292,7 +296,7 @@ const TEAMS = /*TEAMS*/[];
 const BILANZ = /*BILANZ*/[];
 const MIN_PLAYERS = 6;
 
-const state = { db: null, canWrite: false, players: {}, responses: {}, meId: null, mode: 'login', busy: false, error: '', loaded: false, team: 0, view: 'next', mePin: '', admin: false, adminOpen: false, confirmDel: null, adminMsg: '', notes: {}, openNotes: new Set(), drafts: {} };
+const state = { db: null, canWrite: false, players: {}, responses: {}, meId: null, mode: 'login', busy: false, error: '', loaded: false, team: 0, view: 'next', loginOpen: false, mePin: '', admin: false, adminOpen: false, confirmDel: null, adminMsg: '', notes: {}, openNotes: new Set(), drafts: {} };
 function currentGames() { return (TEAMS[state.team] || TEAMS[0]).games; }
 function loadTeam() {
   state.team = TEAMS.length > 1 ? -1 : 0;
@@ -409,12 +413,14 @@ function renderAccount() {
     form = h('form', { class: 'row', onsubmit: (e) => { e.preventDefault(); login(sel.value, pin.value); } },
       sel, pin, h('button', { class: 'btn primary', type: 'submit', disabled: state.busy }, 'Anmelden'));
   }
-  box.append(h('div', { class: 'card login' },
-    h('h2', null, reg ? 'Neu dabei? Lege deinen Namen an' : 'Anmelden'),
+  const det = h('details', { class: 'card login', ontoggle: (e) => { state.loginOpen = e.target.open; } },
+    h('summary', null, reg ? 'Neu dabei? Lege deinen Namen an' : 'Anmelden'),
     form,
     state.error ? h('p', { class: 'msg' }, state.error) : null,
     names.length ? h('button', { class: 'btn link', type: 'button', onclick: () => { state.mode = reg ? 'login' : 'register'; state.error = ''; render(); } }, reg ? 'Ich habe schon einen Namen' : 'Neu dabei? Name anlegen') : null,
-    h('p', { class: 'note' }, 'Die PIN schützt vor Versehen. Nach 10 falschen Versuchen gibt es eine kurze Sperre. Wähle keine PIN, die du sonst irgendwo nutzt.')));
+    h('p', { class: 'note' }, 'Die PIN schützt vor Versehen. Nach 10 falschen Versuchen gibt es eine kurze Sperre. Wähle keine PIN, die du sonst irgendwo nutzt.'));
+  if (state.loginOpen || state.error) det.setAttribute('open', '');
+  box.append(det);
 }
 
 /* ---------- Zu- und Absagen ---------- */
@@ -742,6 +748,7 @@ function renderAdmin() {
   const d = h('details', { class: 'card admin', ontoggle: (e) => { state.adminOpen = e.target.open; } },
     h('summary', null, 'Verwaltung · ' + names.length + (names.length === 1 ? ' Mitglied' : ' Mitglieder')));
   if (state.adminOpen) d.setAttribute('open', '');
+  d.append(h('button', { class: 'btn', type: 'button', onclick: adminLogout }, 'Als Admin abmelden'));
   if (state.adminMsg) d.append(h('p', { class: 'msg' }, state.adminMsg));
   if (!names.length) d.append(h('p', { class: 'note' }, 'Noch niemand angemeldet.'));
   const ul = h('ul', { class: 'adminlist' });

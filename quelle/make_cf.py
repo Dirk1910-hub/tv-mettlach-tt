@@ -129,7 +129,9 @@ s = s.replace("  if (!state.db || !state.admin) return;", r'''  if (!state.db) r
     return;
   }''', 1)
 s = s.replace("h('summary', null, 'Verwaltung (nur für dich) · '", "h('summary', null, 'Verwaltung · '", 1)
-s = s.replace("  box.append(d);\n}\n\nfunction setStatus(", "  d.append(h('button', { class: 'btn link', type: 'button', onclick: adminLogout }, 'Verwaltung schließen'));\n  box.append(d);\n}\n\nfunction setStatus(", 1)
+old_ = "  if (state.adminOpen) d.setAttribute('open', '');\n  if (state.adminMsg) d.append("
+assert old_ in s
+s = s.replace(old_, "  if (state.adminOpen) d.setAttribute('open', '');\n  d.append(h('button', { class: 'btn', type: 'button', onclick: adminLogout }, 'Als Admin abmelden'));\n  if (state.adminMsg) d.append(", 1)
 
 i = s.index("/* ---------- Start ---------- */")
 s = s[:i] + API + r'''
