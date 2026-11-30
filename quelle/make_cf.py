@@ -185,7 +185,8 @@ MOBILE = """.tabs.sub { flex-wrap: nowrap; }
   .tabs .tab { white-space: nowrap; }
   .tabs.sub .tab { flex: 1 1 auto; padding: 6px 8px; display: flex; align-items: center; justify-content: center; }
   .hero { padding: 18px 16px 20px; min-height: 0; }
-  .hero h1 { font-size: clamp(2rem, 9vw, 2.6rem); }
+  .hero h1, .hero .season { font-size: clamp(2rem, 9vw, 2.6rem); }
+  .hero { padding-bottom: 28px; }
 }
 """
 s = s.replace("</style>", MOBILE + "</style>", 1)
