@@ -750,10 +750,10 @@ function renderAdmin() {
 /* ---------- Bisherige Bilanz ---------- */
 function bilanzCard(t, b) {
   if (!b) return null;
-  const head = h('tr', null, ['Rang', 'Name', 'Einsätze', '1', '2', '3', '4', '5', '6', 'Gesamt'].map((x) => h('th', { scope: 'col' }, x)));
-  const rows = b.einzel.map((r) => h('tr', null, [r.rank, r.name, String(r.n)].concat(r.pos, [r.sum]).map((x) => h('td', null, x))));
-  if (b.tot.kampflosE) rows.push(h('tr', { class: 'sub' }, h('td', { colspan: '9' }, '„kampflos“-Einzel'), h('td', null, b.tot.kampflosE)));
-  rows.push(h('tr', { class: 'sum' }, h('td', { colspan: '9' }, 'Einzel gesamt'), h('td', null, b.tot.einzel)));
+  const head = h('tr', null, ['Rang', 'Name', 'Einsätze', '1', '2', '3', '4', '5', '6', 'Gesamt'].map((x, i) => h('th', { scope: 'col', class: i === 0 ? 'rk' : null }, x)));
+  const rows = b.einzel.map((r) => h('tr', null, [r.rank, r.name, String(r.n)].concat(r.pos, [r.sum]).map((x, i) => h('td', { class: i === 0 ? 'rk' : null }, x))));
+  if (b.tot.kampflosE) rows.push(h('tr', { class: 'sub' }, h('td', { class: 'rk' }), h('td', { colspan: '8' }, '„kampflos“-Einzel'), h('td', null, b.tot.kampflosE)));
+  rows.push(h('tr', { class: 'sum' }, h('td', { class: 'rk' }), h('td', { colspan: '8' }, 'Einzel gesamt'), h('td', null, b.tot.einzel)));
   const dh = h('tr', null, ['Doppel', 'Einsätze', 'Bilanz'].map((x) => h('th', { scope: 'col' }, x)));
   const dr = b.doppel.map((r) => h('tr', null, [r.pair, String(r.n), r.sum].map((x) => h('td', null, x))));
   if (b.tot.kampflosD) dr.push(h('tr', { class: 'sub' }, h('td', { colspan: '2' }, '„kampflos“-Doppel'), h('td', null, b.tot.kampflosD)));

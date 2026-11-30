@@ -156,14 +156,22 @@ s = s.replace("Die PIN schützt vor Versehen, nicht vor Absicht.", "Die PIN sch�
 # Anmelde- und Verwaltungsfeld nur bei "Nächste Spiele" zeigen
 s = s.replace("  $('upcoming').hidden = state.view !== 'next';", "  $('account').hidden = state.view !== 'next';\n  $('admin').hidden = state.view !== 'next';\n  $('upcoming').hidden = state.view !== 'next';", 1)
 
-MOBILE = """@media (max-width: 640px) {
+MOBILE = """.tbl.bil table:not(.dbl) th:nth-child(n+3), .tbl.bil table:not(.dbl) td:nth-child(n+3):not([colspan]) { text-align: center; }
+.tbl.bil table:not(.dbl) th:nth-child(10), .tbl.bil table:not(.dbl) td:nth-child(10) { text-align: right; }
+.tbl.bil table:not(.dbl) th:nth-child(4), .tbl.bil table:not(.dbl) td:nth-child(4) { border-left: 1px solid var(--line); }
+.tbl.bil table:not(.dbl) th:nth-child(10), .tbl.bil table:not(.dbl) td:nth-child(10) { border-left: 1px solid var(--line); }
+.tbl.bil tr.sub td:last-child, .tbl.bil tr.sum td:last-child { text-align: right; border-left: 0; }
+@media (max-width: 640px) {
   .tbl { padding: 12px 8px; }
   .tbl h3, .tbl .rank, .tbl .asof { padding-inline: 4px; }
   .tbl table { font-size: 0.72rem; }
   .tbl th, .tbl td { padding: 4px 2px; }
   .tbl th { font-size: 0.64rem; }
   .tbl:not(.bil) th:nth-child(8), .tbl:not(.bil) td:nth-child(8) { display: none; }
-  .tbl.bil td:nth-child(2), .tbl.bil th:nth-child(2) { white-space: normal; overflow-wrap: anywhere; }
+  .tbl.bil .rk { display: none; }
+  .tbl.bil table:not(.dbl) th:nth-child(3) { font-size: 0.56rem; letter-spacing: -0.02em; }
+  .tbl.bil td:nth-child(2), .tbl.bil th:nth-child(2) { white-space: nowrap; }
+  .tbl.bil table:not(.dbl) th, .tbl.bil table:not(.dbl) td { padding: 4px 1px; }
   .tbl.bil .dbl td:first-child { white-space: normal; }
   .tbl.bil .dbl td:nth-child(2), .tbl.bil .dbl th:nth-child(2) { white-space: nowrap; }
   .tabs { gap: 6px; flex-wrap: nowrap; }
