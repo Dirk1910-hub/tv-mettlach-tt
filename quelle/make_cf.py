@@ -139,7 +139,8 @@ s = s[:i] + API + r'''
 function boot() {
   const clubEl = $('club');
   clubEl.setAttribute('role', 'button'); clubEl.setAttribute('tabindex', '0'); clubEl.setAttribute('title', 'Zurück zum Start');
-  clubEl.addEventListener('click', goHome);
+  const heroEl = document.querySelector('.hero');
+  heroEl.style.cursor = 'pointer'; heroEl.addEventListener('click', goHome);
   clubEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goHome(); } });
   loadTeam();
   state.db = true; state.canWrite = true;
