@@ -158,7 +158,10 @@ s = s.replace("Die PIN schützt vor Versehen, nicht vor Absicht.", "Die PIN sch�
 # Anmelde- und Verwaltungsfeld nur bei "Nächste Spiele" zeigen
 s = s.replace("  $('upcoming').hidden = state.view !== 'next';", "  $('account').hidden = state.view !== 'next';\n  $('admin').hidden = state.view !== 'next';\n  $('upcoming').hidden = state.view !== 'next';", 1)
 
-MOBILE = """.tbl.bil table:not(.dbl) th:nth-child(n+3), .tbl.bil table:not(.dbl) td:nth-child(n+3):not([colspan]) { text-align: center; }
+MOBILE = """.tabs.sub { flex-wrap: nowrap; }
+.tabs.sub .tab { flex: 0 1 auto; white-space: nowrap; padding: 6px 20px; }
+@media (max-width: 380px) { .tabs.sub .tab { font-size: 0.76rem; padding: 6px 5px; } }
+.tbl.bil table:not(.dbl) th:nth-child(n+3), .tbl.bil table:not(.dbl) td:nth-child(n+3):not([colspan]) { text-align: center; }
 .tbl.bil table:not(.dbl) th:nth-child(10), .tbl.bil table:not(.dbl) td:nth-child(10) { text-align: right; }
 .tbl.bil table:not(.dbl) th:nth-child(4), .tbl.bil table:not(.dbl) td:nth-child(4) { border-left: 1px solid var(--line); }
 .tbl.bil table:not(.dbl) th:nth-child(10), .tbl.bil table:not(.dbl) td:nth-child(10) { border-left: 1px solid var(--line); }
@@ -179,6 +182,8 @@ MOBILE = """.tbl.bil table:not(.dbl) th:nth-child(n+3), .tbl.bil table:not(.dbl)
   .tabs { gap: 6px; flex-wrap: nowrap; }
   .tab { flex: 1 1 0; min-width: 0; padding: 6px 4px; min-height: 40px; font-size: 0.82rem; line-height: 1.15; }
   .tabs.sub { margin-top: 6px; }
+  .tabs .tab { white-space: nowrap; }
+  .tabs.sub .tab { flex: 1 1 auto; padding: 6px 8px; display: flex; align-items: center; justify-content: center; }
   .hero { padding: 18px 16px 20px; min-height: 0; }
   .hero h1 { font-size: clamp(2rem, 9vw, 2.6rem); }
 }

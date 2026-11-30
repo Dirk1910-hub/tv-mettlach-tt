@@ -232,7 +232,8 @@ footer { font-size: 0.85rem; color: var(--muted); }
 .tbl tr.sum td { font-weight: 700; border-top: 2px solid var(--line); }
 .hero h1#club { cursor: pointer; width: fit-content; }
 .hero h1#club:focus-visible { outline: 3px solid var(--on-table); outline-offset: 4px; border-radius: 4px; }
-details.login { display: block; padding: 4px 16px 14px; }
+details.login { display: block; padding: 4px 16px; }
+details.login[open] { padding-bottom: 14px; }
 .login summary { cursor: pointer; padding: 12px 0; font-weight: 600; font-size: 1.05rem; }
 .login summary + * { margin-top: 4px; }
 .login > :not(summary) { margin-top: 12px; }
@@ -544,7 +545,7 @@ function renderTabs() {
   const box = $('teams');
   box.replaceChildren();
   if (TEAMS.length < 2) return;
-  const items = [{ label: 'Beide nebeneinander', idx: -1 }].concat(TEAMS.map((t, i) => ({ label: t.label, idx: i })));
+  const items = [{ label: 'Beide', idx: -1 }].concat(TEAMS.map((t, i) => ({ label: t.label, idx: i })));
   const bar = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Ansicht wählen' });
   items.forEach((it) => bar.append(h('button', { class: 'tab', type: 'button', role: 'tab', id: 'tab' + (it.idx + 1), 'aria-selected': String(it.idx === state.team), onclick: () => { state.team = it.idx; saveTeam(); render(); } }, it.label)));
   box.append(bar);
@@ -554,7 +555,7 @@ function renderViewTabs() {
   const box = $('views');
   box.replaceChildren();
   const bar = h('div', { class: 'tabs sub', role: 'tablist', 'aria-label': 'Nächste Spiele, gespielte Spiele, Tabelle oder Bilanz' });
-  [['next', 'Nächste Spiele'], ['played', 'Spiele'], ['tabelle', 'Tabelle'], ['bilanz', 'Bisherige Bilanz']].forEach((it) => bar.append(h('button', { class: 'tab', type: 'button', role: 'tab', id: 'view-' + it[0], 'aria-selected': String(it[0] === state.view), onclick: () => { state.view = it[0]; render(); } }, it[1])));
+  [['next', 'Nächste Spiele'], ['played', 'Spiele'], ['tabelle', 'Tabelle'], ['bilanz', 'Bilanz']].forEach((it) => bar.append(h('button', { class: 'tab', type: 'button', role: 'tab', id: 'view-' + it[0], 'aria-selected': String(it[0] === state.view), onclick: () => { state.view = it[0]; render(); } }, it[1])));
   box.append(bar);
 }
 

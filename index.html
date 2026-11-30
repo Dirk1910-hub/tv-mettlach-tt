@@ -238,10 +238,14 @@ footer { font-size: 0.85rem; color: var(--muted); }
 .tbl tr.sum td { font-weight: 700; border-top: 2px solid var(--line); }
 .hero h1#club { cursor: pointer; width: fit-content; }
 .hero h1#club:focus-visible { outline: 3px solid var(--on-table); outline-offset: 4px; border-radius: 4px; }
-details.login { display: block; padding: 4px 16px 14px; }
+details.login { display: block; padding: 4px 16px; }
+details.login[open] { padding-bottom: 14px; }
 .login summary { cursor: pointer; padding: 12px 0; font-weight: 600; font-size: 1.05rem; }
 .login summary + * { margin-top: 4px; }
 .login > :not(summary) { margin-top: 12px; }
+.tabs.sub { flex-wrap: nowrap; }
+.tabs.sub .tab { flex: 0 1 auto; white-space: nowrap; padding: 6px 20px; }
+@media (max-width: 380px) { .tabs.sub .tab { font-size: 0.76rem; padding: 6px 5px; } }
 .tbl.bil table:not(.dbl) th:nth-child(n+3), .tbl.bil table:not(.dbl) td:nth-child(n+3):not([colspan]) { text-align: center; }
 .tbl.bil table:not(.dbl) th:nth-child(10), .tbl.bil table:not(.dbl) td:nth-child(10) { text-align: right; }
 .tbl.bil table:not(.dbl) th:nth-child(4), .tbl.bil table:not(.dbl) td:nth-child(4) { border-left: 1px solid var(--line); }
@@ -263,6 +267,8 @@ details.login { display: block; padding: 4px 16px 14px; }
   .tabs { gap: 6px; flex-wrap: nowrap; }
   .tab { flex: 1 1 0; min-width: 0; padding: 6px 4px; min-height: 40px; font-size: 0.82rem; line-height: 1.15; }
   .tabs.sub { margin-top: 6px; }
+  .tabs .tab { white-space: nowrap; }
+  .tabs.sub .tab { flex: 1 1 auto; padding: 6px 8px; display: flex; align-items: center; justify-content: center; }
   .hero { padding: 18px 16px 20px; min-height: 0; }
   .hero h1 { font-size: clamp(2rem, 9vw, 2.6rem); }
 }
@@ -556,7 +562,7 @@ function renderTabs() {
   const box = $('teams');
   box.replaceChildren();
   if (TEAMS.length < 2) return;
-  const items = [{ label: 'Beide nebeneinander', idx: -1 }].concat(TEAMS.map((t, i) => ({ label: t.label, idx: i })));
+  const items = [{ label: 'Beide', idx: -1 }].concat(TEAMS.map((t, i) => ({ label: t.label, idx: i })));
   const bar = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Ansicht wählen' });
   items.forEach((it) => bar.append(h('button', { class: 'tab', type: 'button', role: 'tab', id: 'tab' + (it.idx + 1), 'aria-selected': String(it.idx === state.team), onclick: () => { state.team = it.idx; saveTeam(); render(); } }, it.label)));
   box.append(bar);
@@ -566,7 +572,7 @@ function renderViewTabs() {
   const box = $('views');
   box.replaceChildren();
   const bar = h('div', { class: 'tabs sub', role: 'tablist', 'aria-label': 'Nächste Spiele, gespielte Spiele, Tabelle oder Bilanz' });
-  [['next', 'Nächste Spiele'], ['played', 'Spiele'], ['tabelle', 'Tabelle'], ['bilanz', 'Bisherige Bilanz']].forEach((it) => bar.append(h('button', { class: 'tab', type: 'button', role: 'tab', id: 'view-' + it[0], 'aria-selected': String(it[0] === state.view), onclick: () => { state.view = it[0]; render(); } }, it[1])));
+  [['next', 'Nächste Spiele'], ['played', 'Spiele'], ['tabelle', 'Tabelle'], ['bilanz', 'Bilanz']].forEach((it) => bar.append(h('button', { class: 'tab', type: 'button', role: 'tab', id: 'view-' + it[0], 'aria-selected': String(it[0] === state.view), onclick: () => { state.view = it[0]; render(); } }, it[1])));
   box.append(bar);
 }
 
