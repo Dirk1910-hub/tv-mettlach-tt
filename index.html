@@ -1,0 +1,819 @@
+<title>Mettlach Spielplan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: Kopfbereich als halbe Tischtennisplatte (Kante, Mittellinie, Netz, Ball).
+   Spielkarten mit Datums-Tafel: Gummi-Rot = Heimspiel, Gummi-Schwarz = Auswärts. */
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --ink: #13222e;
+  --muted: #566774;
+  --line: #d5dfe6;
+  --table: #1a4f86;
+  --on-table: #ffffff;
+  --ball: #b8480a;
+  --ball-fill: #ff8a1f;
+  --red: #c22f2f;
+  --black: #1c242c;
+  --yes: #1b7a4b;
+  --on-yes: #ffffff;
+  --yes-bg: #e1f3ea;
+  --no: #b23a2e;
+  --on-no: #ffffff;
+  --no-bg: #fbe7e4;
+  --font-head: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1a24;
+    --surface: #162534;
+    --ink: #e8eff4;
+    --muted: #95a8b6;
+    --line: #28394a;
+    --table: #1f5d92;
+    --on-table: #ffffff;
+    --ball: #ff8a4c;
+    --ball-fill: #ff9a3d;
+    --red: #cf3a3a;
+    --black: #2b3743;
+    --yes: #5fd19a;
+    --on-yes: #072015;
+    --yes-bg: #173a2b;
+    --no: #ff9a8e;
+    --on-no: #3a0f0b;
+    --no-bg: #43211e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1a24;
+  --surface: #162534;
+  --ink: #e8eff4;
+  --muted: #95a8b6;
+  --line: #28394a;
+  --table: #1f5d92;
+  --on-table: #ffffff;
+  --ball: #ff8a4c;
+  --ball-fill: #ff9a3d;
+  --red: #cf3a3a;
+  --black: #2b3743;
+  --yes: #5fd19a;
+  --on-yes: #072015;
+  --yes-bg: #173a2b;
+  --no: #ff9a8e;
+  --on-no: #3a0f0b;
+  --no-bg: #43211e;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 720px; margin-inline: auto; display: flex; flex-direction: column; gap: 20px; }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; margin: 0; line-height: 1.15; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ball); outline-offset: 2px; }
+
+/* Kopfbereich: halbe Platte von oben, Netz rechts */
+.hero { position: relative; overflow: hidden; border-radius: 14px; background: var(--table); color: var(--on-table); padding: 28px 20px 30px; min-height: 176px; --ball-rest: calc(100% - 92px); }
+.court { position: absolute; inset: 0; pointer-events: none; }
+.court::before { content: ""; position: absolute; inset: 10px; border: 3px solid rgba(255, 255, 255, 0.9); border-radius: 4px; }
+.centerline { position: absolute; left: 12px; right: 48px; top: 50%; height: 2px; background: rgba(255, 255, 255, 0.22); }
+.net { position: absolute; right: 34px; top: 3px; bottom: 3px; width: 12px; border-top: 4px solid #fff; border-bottom: 4px solid #fff;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.55) 0 1px, transparent 1px 5px), repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.55) 0 1px, transparent 1px 4px); }
+.net i { position: absolute; left: -3px; right: -3px; height: 6px; background: #fff; border-radius: 2px; }
+.net i:first-child { top: -6px; }
+.net i:last-child { bottom: -6px; }
+.ball { position: absolute; left: var(--ball-rest); bottom: 26px; width: 34px; height: 34px; z-index: 0; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.28)); }
+.hero-text { position: relative; z-index: 1; padding-right: 62px; padding-left: 8px; }
+.hero .eyebrow { font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.86); }
+.hero h1 { font-size: clamp(2.5rem, 11vw, 4rem); font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em; line-height: 0.98; margin-top: 6px; }
+.hero p { margin: 10px 0 0; color: rgba(255, 255, 255, 0.9); max-width: 34ch; }
+@keyframes serve {
+  0% { left: 8%; bottom: 62%; }
+  18% { left: 22%; bottom: 14%; }
+  34% { left: 38%; bottom: 50%; }
+  50% { left: 52%; bottom: 14%; }
+  64% { left: 64%; bottom: 38%; }
+  78% { left: 75%; bottom: 14%; }
+  100% { left: var(--ball-rest); bottom: 26px; }
+}
+@media (prefers-reduced-motion: no-preference) { .ball { animation: serve 2s ease-in-out 0.2s 1 backwards; } }
+@media (max-width: 480px) {
+  .hero { --ball-rest: calc(100% - 76px); }
+  .court::before { inset: 8px; }
+  .net { right: 20px; }
+  .centerline { right: 34px; }
+  .hero-text { padding-right: 46px; }
+}
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.login { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.login h2 { font-size: 1.35rem; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row > * { min-width: 0; }
+.field { flex: 1 1 140px; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 10px 14px; cursor: pointer; min-height: 44px; }
+.btn.primary { background: var(--table); border-color: var(--table); color: var(--on-table); font-weight: 600; }
+.btn.link { border: 0; background: none; color: var(--muted); text-decoration: underline; padding: 6px 4px; min-height: 0; }
+.btn[disabled] { opacity: 0.55; cursor: default; }
+.note { font-size: 0.9rem; color: var(--muted); margin: 0; }
+.msg { font-size: 0.92rem; margin: 0; color: var(--no); }
+.who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; }
+
+.list { display: flex; flex-direction: column; gap: 14px; }
+.month { display: flex; align-items: center; gap: 12px; font-family: var(--font-head); font-size: 1.05rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 10px 0 -2px; }
+.month::after { content: ""; flex: 1; border-top: 2px dashed var(--line); }
+.game { overflow: hidden; }
+.band { background: var(--table); color: var(--on-table); padding: 6px 16px; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.03em; }
+.band.red { background: var(--table); color: #fff; }
+.band.black { background: var(--black); color: #fff; }
+.body { padding: 14px 16px 16px; display: flex; gap: 14px; }
+.date { flex: 0 0 64px; align-self: flex-start; text-align: center; border-radius: 10px; padding: 8px 4px 9px; color: #fff; background: var(--black); }
+.date.red { background: var(--table); }
+.date .dow { display: block; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.9; }
+.date .day { display: block; font-family: var(--font-head); font-size: 2.4rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.date .mon { display: block; font-size: 0.8rem; opacity: 0.9; }
+.info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.info h3 { font-size: 1.5rem; font-weight: 600; overflow-wrap: anywhere; }
+.meta { margin: 0; color: var(--muted); font-size: 0.92rem; overflow-wrap: anywhere; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 0.75rem; font-weight: 600; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; color: var(--muted); }
+.tag.home { color: var(--table); border-color: var(--table); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tag.home { color: #9cc7ee; border-color: #4f86b8; } }
+:root[data-theme="dark"] .tag.home { color: #9cc7ee; border-color: #4f86b8; }
+.tag.warn { color: var(--ball); border-color: var(--ball); }
+.tag.ok { color: var(--yes); background: var(--yes-bg); border-color: var(--yes); }
+.tag.alarm { color: var(--no); background: var(--no-bg); border-color: var(--no); }
+.tag.next { color: var(--ink); border-color: var(--ink); }
+.balls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.balls .b { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); }
+.balls .b.on { border-color: var(--ball-fill); background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.65) 0 12%, transparent 14%), var(--ball-fill); }
+.balls .plus { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.wrap.wide { max-width: 1000px; }
+.day { display: flex; flex-direction: column; gap: 10px; }
+.dayhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+.dayhead h3 { font-size: 1.5rem; font-weight: 600; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 720px) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cell { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.note.free { padding: 12px 16px; border: 2px dashed var(--line); border-radius: 12px; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tab { flex: 1 1 140px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 10px 16px; min-height: 44px; cursor: pointer; font-weight: 600; }
+.tab[aria-selected="true"] { background: var(--table); border-color: var(--table); color: var(--on-table); }
+.tab[aria-selected="true"]::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ball-fill); margin-right: 8px; }
+.answer { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.answer .btn { flex: 1 1 130px; font-weight: 600; }
+.answer .btn[aria-pressed="true"].yes { background: var(--yes); border-color: var(--yes); color: var(--on-yes); }
+.answer .btn[aria-pressed="true"].no { background: var(--no); border-color: var(--no); color: var(--on-no); }
+.count { font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.count b { font-weight: 600; }
+.count .y { color: var(--yes); }
+.count .n { color: var(--no); }
+details.names summary { cursor: pointer; font-size: 0.9rem; color: var(--muted); }
+details.names ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.92rem; }
+details.names li.y::marker { color: var(--yes); }
+details.names li.n::marker { color: var(--no); }
+details.notes summary { cursor: pointer; font-size: 0.9rem; color: var(--muted); }
+details.notes[open] { display: flex; flex-direction: column; gap: 8px; }
+.notelist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.notelist li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; border-left: 3px solid var(--line); padding-left: 10px; }
+.notelist .nmeta { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.notelist .ntext { flex: 1 1 100%; overflow-wrap: anywhere; }
+.past { padding: 4px 16px; }
+.past summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
+.past ul { list-style: none; margin: 0; padding: 0 0 8px; }
+.past li { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 0.92rem; }
+.past li span:first-child { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 6.5em; }
+footer { font-size: 0.85rem; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .btn, .tab { transition: background-color 0.12s, border-color 0.12s; } }
+
+.res { font-weight: 700; font-variant-numeric: tabular-nums; border-radius: 6px; padding: 1px 8px; border: 1px solid var(--line); margin-left: auto; }
+.res.w { color: var(--yes); background: var(--yes-bg); border-color: var(--yes); }
+.res.l { color: var(--no); background: var(--no-bg); border-color: var(--no); }
+.res.d { color: var(--muted); }
+.past { padding: 4px 16px; }
+#past, #tables { margin-top: 16px; }
+.tbl { padding: 14px 16px; }
+.tbl h3 { margin: 0 0 2px; font-size: 1.05rem; }
+.tbl .rank { font-weight: 700; margin: 0 0 10px; color: var(--table); }
+.tbl .scroll { overflow-x: auto; }
+.tbl table { border-collapse: collapse; width: 100%; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.tbl th, .tbl td { padding: 6px 6px; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; }
+.tbl th { color: var(--muted); font-weight: 600; font-size: 0.75rem; border-top: 0; }
+.tbl th:nth-child(2), .tbl td:nth-child(2) { text-align: left; white-space: normal; }
+.tbl tr.me td { background: var(--table); color: var(--on-table); font-weight: 700; }
+.tbl .asof { margin: 8px 0 0; font-size: 0.78rem; color: var(--muted); }
+.tabs.sub { margin-top: 8px; }
+.tabs.sub .tab { flex: 0 1 140px; min-height: 38px; padding: 6px 16px; }
+#views { margin: 8px 0 12px; }
+#admin { margin: 8px 0; }
+.admin { padding: 4px 16px 12px; }
+.admin summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
+.adminlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.adminlist li { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.btn.danger { background: var(--no); border-color: var(--no); color: #fff; font-weight: 600; }
+#bilanz { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+.tbl .scroll + .asof + .scroll { margin-top: 4px; }
+.tbl.bil td:first-child, .tbl.bil th:first-child { text-align: left; }
+.tbl.bil td:nth-child(2), .tbl.bil th:nth-child(2) { text-align: left; white-space: nowrap; }
+.tbl.bil .dbl td:first-child { white-space: nowrap; }
+.tbl.bil .dbl td:nth-child(2), .tbl.bil .dbl th:nth-child(2) { text-align: right; }
+.tbl tr.sub td { color: var(--muted); }
+.tbl tr.sum td { font-weight: 700; border-top: 2px solid var(--line); }
+.hero h1#club { cursor: pointer; width: fit-content; }
+.hero h1#club:focus-visible { outline: 3px solid var(--on-table); outline-offset: 4px; border-radius: 4px; }
+</style>
+
+<div class="wrap" id="wrap">
+  <header class="hero">
+    <div class="court" aria-hidden="true">
+      <span class="centerline"></span>
+      <span class="net"><i></i><i></i></span>
+      <svg class="ball" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" style="fill:var(--ball-fill)"/><ellipse cx="14" cy="13" rx="6" ry="3.5" fill="#fff" opacity="0.5" transform="rotate(-30 14 13)"/></svg>
+    </div>
+    <div class="hero-text">
+      <div class="eyebrow" id="eyebrow">Saison 2026/27</div>
+      <h1 id="club">TV Mettlach 1885</h1>
+      <p>Alle Spiele auf einen Blick. Zu- oder absagen geht mit Name und PIN.</p>
+    </div>
+  </header>
+
+  <section id="account" aria-label="Anmeldung"></section>
+  <section id="admin" aria-label="Verwaltung"></section>
+  <p id="status" class="note" role="status" hidden></p>
+  <section id="teams" aria-label="Mannschaft"></section>
+
+  <section id="views" aria-label="Ansicht"></section>
+
+  <section id="upcoming" class="list" aria-label="Kommende Spiele"></section>
+  <section id="past" aria-label="Gespielte Spiele"></section>
+  <section id="bilanz" aria-label="Bisherige Bilanz"></section>
+  <section id="tables" class="pair" aria-label="Tabellen"></section>
+
+  <footer>Termine, Ergebnisse und Tabellen stammen von mytischtennis.de (Stand 30.11.2026). Verlegungen werden noch nicht automatisch übernommen.</footer>
+</div>
+
+<script>
+const TEAMS = [{"label": "1. Herren", "club": "TV Mettlach 1885", "league": "BL ERW", "games": [{"id": "fd2bc46f-d0f4-4299-bc9c-bd230a38bfed", "start": "2026-09-12T03:30", "end": "2026-09-12T07:30", "home": false, "opp": "TTG Dillingen", "hall": "Turnhalle Primsschule, Richard-Wagner-Straße, 66763 Dillingen", "unclear": false, "round": "Vorrunde", "result": [9, 7]}, {"id": "36188ff0-0630-4478-a34e-5aae8cb7eafa", "start": "2026-09-19T19:30", "end": "2026-09-19T22:30", "home": true, "opp": "TTC Hülzweiler", "hall": "Sporthalle Mettlach, Langwiesstr., 66693 Mettlach", "unclear": false, "round": "Vorrunde", "result": [2, 9]}, {"id": "c6a97f44-3aa9-4025-a81d-be0a5833a110", "start": "2026-09-26T18:30", "end": "2026-09-26T22:10", "home": false, "opp": "TTSV Saarlouis-Fraulautern II", "hall": "Turnhalle Grundschule \"Im alten Kloster\", Klosterstraße 17, 66740 Saarlouis", "unclear": false, "round": "Vorrunde", "result": [8, 8]}, {"id": "db93df08-5bc5-4c8d-927e-52d3d740b476", "start": "2026-10-24T18:30", "end": "2026-10-24T22:30", "home": false, "opp": "SG Niedtal", "hall": "Nordgauhalle, Keltenstr., 66780 Gerlfangen", "unclear": true, "round": "Vorrunde", "result": [7, 9]}, {"id": "c7b3e49e-0c36-40bc-8aff-b8c6225a1d6a", "start": "2026-11-07T19:30", "end": "2026-11-07T22:30", "home": true, "opp": "TTF Merzig e.V.", "hall": "Sporthalle Mettlach, Langwiesstr., 66693 Mettlach", "unclear": false, "round": "Vorrunde", "result": [1, 9]}, {"id": "c34ca100-bec1-4f69-a1a8-3c54b65f32b2", "start": "2026-11-14T18:30", "end": "2026-11-14T21:30", "home": false, "opp": "SG RB Westsaar III", "hall": "Turnhalle der Römerbergschule, Hochstrasse 41, 66740 Saarlouis", "unclear": false, "round": "Vorrunde", "result": [9, 2]}, {"id": "8573d338-19df-4637-bff2-72fc0a05d496", "start": "2026-11-21T19:30", "end": "2026-11-21T22:30", "home": true, "opp": "TTC Berus III", "hall": "Sporthalle Mettlach, Langwiesstr., 66693 Mettlach", "unclear": false, "round": "Vorrunde", "result": [9, 1]}, {"id": "97bdcd9e-ce44-4017-825c-b3d3e8b2433b", "start": "2026-11-28T18:30", "end": "2026-11-28T21:40", "home": false, "opp": "TTC Ensdorf", "hall": "Schulturnhalle Ensdorf, Parkstraße, 66806 Ensdorf", "unclear": false, "round": "Vorrunde", "result": [9, 5]}, {"id": "35b027a9-d32a-4ce3-b4e2-e6d309cf3a79", "start": "2026-12-05T19:30", "end": "2026-12-05T22:30", "home": true, "opp": "TTF Besseringen II", "hall": "Sporthalle Mettlach, Langwiesstr., 66693 Mettlach", "unclear": false, "round": "Vorrunde"}, {"id": "128be7c0-b3e0-4fce-b2ce-f37ffe7ccddb", "start": "2027-01-23T19:30", "end": "2027-01-23T22:30", "home": true, "opp": "TTG Dillingen", "hall": "Sporthalle Mettlach, Langwiesstr., 66693 Mettlach", "unclear": false, "round": "Rückrunde"}, {"id": "a5194c51-53eb-4ded-b306-ae1100ccbf59", "start": "2027-01-30T18:30", "end": "2027-01-30T21:30", "home": false, "opp": "TTC Hülzweiler", "hall": "Sporthalle Elm, Marktplatz - Sebastianstraße, 66773 Schwalbach-Elm", "unclear": false, "round": "Rückrunde"}, {"id": "0d07eb55-2fd4-42bf-9ed9-7844b06dfc65", "start": "2027-02-20T19:30", "end": "2027-02-20T22:30", "home": true, "opp": "TTSV Saarlouis-Fraulautern II", "hall": "Sporthalle Mettlach, Langwiesstr., 66693 Mettlach", "unclear": false, "round": "Rückrunde"}, {"id": "f9b7b5b4-c5a8-4d1e-8dc0-f99e4448356e", "start": "2027-02-27T19:30", "end": "2027-02-27T22:30", "home": true, "opp": "SG Niedtal", "hall": "Sporthalle Mettlach, Langwiesstr., 66693 Mettlach", "unclear": false, "round": "Rückrunde"}, {"id": "a93329bc-9b49-4b07-86de-762a6f86e6e2", "start": "2027-03-06T18:30", "end": "2027-03-06T21:30", "home": false, "opp": "TTF Merzig e.V.", "hall": "Turnhalle des KBBZ Merzig, Waldstraße Ecke Kretschmarstraße, 66663 Merzig", "unclear": false, "round": "Rückrunde"}, {"id": "3c533660-d9a1-4259-a0e5-94c838b2d39d", "start": "2027-03-13T19:30", "end": "2027-03-13T22:30", "home": true, "opp": "SG RB Westsaar III", "hall": "Sporthalle Mettlach, Langwiesstr., 66693 Mettlach", "unclear": false, "round": "Rückrunde"}, {"id": "76f67ad7-6c89-4ad7-b0d9-2b22936b5c7f", "start": "2027-03-20T18:30", "end": "2027-03-20T21:30", "home": false, "opp": "TTC Berus III", "hall": "Schulturnhalle der ehem. Grundschule St. Oranna Altforweiler, Spitzweg, 66802 Überherrn-Altforweiler", "unclear": false, "round": "Rückrunde"}, {"id": "75c4ff74-751b-4622-a9e9-a4eb6791836b", "start": "2027-04-17T19:30", "end": "2027-04-17T22:30", "home": true, "opp": "TTC Ensdorf", "hall": "Sporthalle Mettlach, Langwiesstr., 66693 Mettlach", "unclear": false, "round": "Rückrunde"}, {"id": "7945c501-5c39-44ff-abd8-50c03283208e", "start": "2027-04-24T18:00", "end": "2027-04-24T21:00", "home": false, "opp": "TTF Besseringen II", "hall": "Schulturnhalle Besseringen, Bezirksstr. (Nähe Kirche), 66663 Merzig-Besseringen", "unclear": false, "round": "Rückrunde"}], "table": {"title": "Bezirksliga Gruppe D", "asOf": "30.11.2026 21:09", "rows": [{"rank": 1, "name": "TTF Merzig e.V.", "played": 8, "w": 8, "d": 0, "l": 0, "goals": "72:12", "diff": 60, "pts": "16:0"}, {"rank": 2, "name": "SG Niedtal", "played": 8, "w": 6, "d": 0, "l": 2, "goals": "59:40", "diff": 19, "pts": "12:4"}, {"rank": 3, "name": "TTG Dillingen", "played": 8, "w": 5, "d": 0, "l": 3, "goals": "55:37", "diff": 18, "pts": "10:6"}, {"rank": 4, "name": "TTC Hülzweiler", "played": 8, "w": 5, "d": 0, "l": 3, "goals": "53:49", "diff": 4, "pts": "10:6"}, {"rank": 5, "name": "TV Mettlach 1885", "played": 8, "w": 4, "d": 1, "l": 3, "goals": "54:50", "diff": 4, "pts": "9:7"}, {"rank": 6, "name": "SG RB Westsaar III", "played": 8, "w": 4, "d": 0, "l": 4, "goals": "47:59", "diff": -12, "pts": "8:8"}, {"rank": 7, "name": "TTC Ensdorf", "played": 8, "w": 2, "d": 0, "l": 6, "goals": "47:58", "diff": -11, "pts": "4:12"}, {"rank": 8, "name": "TTF Besseringen II", "played": 8, "w": 2, "d": 0, "l": 6, "goals": "41:57", "diff": -16, "pts": "4:12"}, {"rank": 9, "name": "TTSV Saarlouis-Fraulautern II", "played": 8, "w": 1, "d": 2, "l": 5, "goals": "39:67", "diff": -28, "pts": "4:12"}, {"rank": 10, "name": "TTC Berus III", "played": 8, "w": 1, "d": 1, "l": 6, "goals": "27:65", "diff": -38, "pts": "3:13"}]}}, {"label": "2. Herren", "club": "TV Mettlach 1885 II", "league": "1. BK ERW", "games": [{"id": "bc026928-a554-45c4-985c-ab663b00a406", "start": "2026-09-12T18:30", "end": "2026-09-12T21:30", "home": false, "opp": "DJK Heusweiler III", "hall": "Großwaldhalle Eiweiler, Hambacher Weg 12, 66265 Heusweiler-Eiweiler", "unclear": false, "round": "Vorrunde", "result": [2, 9]}, {"id": "ca721be2-3d6f-4b22-a164-0992abb8d3a7", "start": "2026-09-14T20:00", "end": "2026-09-14T23:40", "home": true, "opp": "TV Walpershofen", "hall": "Sporthalle Mettlach, Langwiesstr., 66693 Mettlach", "unclear": false, "round": "Vorrunde", "result": [9, 6]}, {"id": "62851096-e591-4847-b611-c4d3d3118cac", "start": "2026-09-26T19:00", "end": "2026-09-26T22:00", "home": false, "opp": "TTV Reisbach II", "hall": "Lohwieshalle, Lohwiese 0, 66793 Reisbach", "unclear": false, "round": "Vorrunde", "result": [1, 9]}, {"id": "4533baf2-e426-4df3-8f24-d6c8cdf5f61d", "start": "2026-10-24T18:30", "end": "2026-10-24T21:30", "home": false, "opp": "SG Niedtal II", "hall": "Nordgauhalle, Keltenstr., 66780 Gerlfangen", "unclear": true, "round": "Vorrunde", "result": [2, 9]}, {"id": "6a8e3891-379f-4792-99a1-78378c1608c3", "start": "2026-11-07T19:30", "end": "2026-11-07T22:30", "home": true, "opp": "TTF Merzig e.V. II", "hall": "Sporthalle Mettlach, Langwiesstr., 66693 Mettlach", "unclear": false, "round": "Vorrunde", "result": [3, 9]}, {"id": "addfa672-5df6-49c8-8aae-7061ce74dcd5", "start": "2026-11-14T18:30", "end": "2026-11-14T21:30", "home": false, "opp": "TTC Saarwellingen", "hall": "Turnhalle Gutbergschule, Rodener Straße 11b, 66793 Saarwellingen", "unclear": false, "round": "Vorrunde", "result": [4, 9]}, {"id": "b5687d97-498e-4dd6-8045-d9c929273eb1", "start": "2026-11-21T19:30", "end": "2026-11-21T22:30", "home": true, "opp": "TTV Orscholz", "hall": "Sporthalle Mettlach, Langwiesstr., 66693 Mettlach", "unclear": false, "round": "Vorrunde", "result": [3, 9]}, {"id": "35a54132-f0d2-4785-9b6e-f500fbc7a6f8", "start": "2026-11-28T18:30", "end": "2026-11-28T23:00", "home": false, "opp": "TTC Ensdorf II", "hall": "Schulturnhalle Ensdorf, Parkstraße, 66806 Ensdorf", "unclear": false, "round": "Vorrunde", "result": [8, 8]}, {"id": "cca82ce3-78bf-4d58-97f3-aa6718745d5a", "start": "2026-12-05T19:30", "end": "2026-12-05T22:30", "home": true, "opp": "TTV Rimlingen-Bachem II", "hall": "Sporthalle Mettlach, Langwiesstr., 66693 Mettlach", "unclear": false, "round": "Vorrunde"}, {"id": "9ca218dc-05b1-4052-9b27-6fdfd0ccdd5d", "start": "2027-01-23T19:30", "end": "2027-01-23T22:30", "home": true, "opp": "DJK Heusweiler III", "hall": "Sporthalle Mettlach, Langwiesstr., 66693 Mettlach", "unclear": false, "round": "Rückrunde"}, {"id": "97086ddf-8bf1-42b3-b702-9c59e7d98579", "start": "2027-01-30T18:30", "end": "2027-01-30T21:30", "home": false, "opp": "TV Walpershofen", "hall": "Köllertalhalle, Herchenbach Str. 20, 66292 Riegelsberg", "unclear": false, "round": "Rückrunde"}, {"id": "44ff56e5-7030-4402-9274-fc1717db95b9", "start": "2027-02-20T19:30", "end": "2027-02-20T22:30", "home": true, "opp": "TTV Reisbach II", "hall": "Sporthalle Mettlach, Langwiesstr., 66693 Mettlach", "unclear": false, "round": "Rückrunde"}, {"id": "907133ae-6650-4472-bd24-cf51a921d6ee", "start": "2027-02-27T19:30", "end": "2027-02-27T22:30", "home": true, "opp": "SG Niedtal II", "hall": "Sporthalle Mettlach, Langwiesstr., 66693 Mettlach", "unclear": false, "round": "Rückrunde"}, {"id": "bd62b5e3-66dd-4a57-a43e-6899c57f858c", "start": "2027-03-06T18:30", "end": "2027-03-06T21:30", "home": false, "opp": "TTF Merzig e.V. II", "hall": "Turnhalle des KBBZ Merzig, Waldstraße Ecke Kretschmarstraße, 66663 Merzig", "unclear": false, "round": "Rückrunde"}, {"id": "d3022c78-c4da-4398-b22f-76b9d633d1d2", "start": "2027-03-13T19:30", "end": "2027-03-13T22:30", "home": true, "opp": "TTC Saarwellingen", "hall": "Sporthalle Mettlach, Langwiesstr., 66693 Mettlach", "unclear": false, "round": "Rückrunde"}, {"id": "79e27f07-24b9-4095-9907-379bce4adc18", "start": "2027-03-20T18:30", "end": "2027-03-20T21:30", "home": false, "opp": "TTV Orscholz", "hall": "Mehrzweckhalle der Gesamtschule, Saarbrücker Straße 17, 66693 Orscholz", "unclear": false, "round": "Rückrunde"}, {"id": "c2fd8f25-fe1b-4940-8c29-17ff799d5115", "start": "2027-04-17T19:30", "end": "2027-04-17T22:30", "home": true, "opp": "TTC Ensdorf II", "hall": "Sporthalle Mettlach, Langwiesstr., 66693 Mettlach", "unclear": false, "round": "Rückrunde"}, {"id": "78f2093a-6c3b-45db-bf48-6b222b4a55b1", "start": "2027-04-24T18:30", "end": "2027-04-24T21:30", "home": false, "opp": "TTV Rimlingen-Bachem II", "hall": "Sporthalle Bachem, Quellenstr. 32, 66679 Bachem", "unclear": false, "round": "Rückrunde"}], "table": {"title": "1. Bezirksklasse Gruppe D", "asOf": "30.11.2026 21:10", "rows": [{"rank": 1, "name": "TTV Reisbach II", "played": 8, "w": 8, "d": 0, "l": 0, "goals": "72:14", "diff": 58, "pts": "16:0"}, {"rank": 2, "name": "DJK Heusweiler III", "played": 8, "w": 7, "d": 1, "l": 0, "goals": "71:29", "diff": 42, "pts": "15:1"}, {"rank": 3, "name": "SG Niedtal II", "played": 8, "w": 5, "d": 1, "l": 2, "goals": "58:47", "diff": 11, "pts": "11:5"}, {"rank": 4, "name": "TTV Rimlingen-Bachem II", "played": 8, "w": 3, "d": 3, "l": 2, "goals": "56:55", "diff": 1, "pts": "9:7"}, {"rank": 5, "name": "TTF Merzig e.V. II", "played": 8, "w": 3, "d": 2, "l": 3, "goals": "55:53", "diff": 2, "pts": "8:8"}, {"rank": 6, "name": "TTV Orscholz", "played": 8, "w": 4, "d": 0, "l": 4, "goals": "54:53", "diff": 1, "pts": "8:8"}, {"rank": 7, "name": "TTC Saarwellingen", "played": 8, "w": 3, "d": 0, "l": 5, "goals": "49:62", "diff": -13, "pts": "6:10"}, {"rank": 8, "name": "TV Walpershofen", "played": 8, "w": 1, "d": 1, "l": 6, "goals": "40:67", "diff": -27, "pts": "3:13"}, {"rank": 9, "name": "TV Mettlach 1885 II", "played": 8, "w": 1, "d": 1, "l": 6, "goals": "32:68", "diff": -36, "pts": "3:13"}, {"rank": 10, "name": "TTC Ensdorf II", "played": 8, "w": 0, "d": 1, "l": 7, "goals": "32:71", "diff": -39, "pts": "1:15"}]}}];
+const BILANZ = [{"einzel": [{"rank": "1.1", "name": "Stefan Rühl", "n": 7, "pos": ["4:3", "5:2", "", "", "", ""], "sum": "9:5"}, {"rank": "1.2", "name": "Thomas Rühl", "n": 8, "pos": ["3:5", "2:4", "", "", "", ""], "sum": "5:9"}, {"rank": "1.3", "name": "Armin Görg", "n": 8, "pos": ["0:1", "0:1", "1:3", "5:2", "", ""], "sum": "6:7"}, {"rank": "1.4", "name": "Steffen Sieren", "n": 5, "pos": ["", "", "2:2", "0:2", "", ""], "sum": "2:4"}, {"rank": "1.5", "name": "Dirk Fröhlich", "n": 8, "pos": ["", "", "1:3", "1:2", "1:0", "4:0"], "sum": "7:5"}, {"rank": "1.6", "name": "Dirk Thinnes", "n": 6, "pos": ["", "", "", "", "4:2", "2:2"], "sum": "6:4"}, {"rank": "2.1", "name": "Maurice Dincher", "n": 5, "pos": ["", "", "", "", "3:1", "2:1"], "sum": "5:2"}, {"rank": "2.2", "name": "Alexander Wolf", "n": 1, "pos": ["", "", "", "", "0:1", ""], "sum": "0:1"}], "doppel": [{"pair": "Armin Görg / Dirk Fröhlich", "n": 8, "sum": "1:7"}, {"pair": "Stefan Rühl / Thomas Rühl", "n": 7, "sum": "7:3"}, {"pair": "Dirk Thinnes / Maurice Dincher", "n": 3, "sum": "2:1"}, {"pair": "Steffen Sieren / Dirk Thinnes", "n": 3, "sum": "2:1"}, {"pair": "Steffen Sieren / Maurice Dincher", "n": 2, "sum": "2:0"}, {"pair": "Thomas Rühl / Alexander Wolf", "n": 1, "sum": "0:1"}], "tot": {"einzel": "40:37", "doppel": "14:13", "gesamt": "54:50"}}, {"einzel": [{"rank": "2.1", "name": "Maurice Dincher", "n": 4, "pos": ["1:3", "1:3", "", "", "", ""], "sum": "2:6"}, {"rank": "2.2", "name": "Alexander Wolf", "n": 7, "pos": ["1:6", "3:3", "", "", "", ""], "sum": "4:9"}, {"rank": "2.3", "name": "Martin Hensgen", "n": 6, "pos": ["1:3", "0:4", "1:1", "0:2", "", ""], "sum": "2:10"}, {"rank": "2.4", "name": "Sven Lemke", "n": 0, "pos": ["", "", "", "", "", ""], "sum": "0:0"}, {"rank": "2.5", "name": "Florian Sünnen", "n": 7, "pos": ["0:1", "0:1", "2:2", "1:4", "", ""], "sum": "3:8"}, {"rank": "2.6", "name": "Bernd Müller", "n": 5, "pos": ["", "", "2:2", "1:1", "1:0", "1:0"], "sum": "5:3"}, {"rank": "2.7", "name": "Nathalie Wilhelmy", "n": 0, "pos": ["", "", "", "", "", ""], "sum": "0:0"}, {"rank": "2.8", "name": "Fabian Trinkaus", "n": 0, "pos": ["", "", "", "", "", ""], "sum": "0:0"}, {"rank": "2.9", "name": "Harald Rieß", "n": 7, "pos": ["", "", "1:1", "0:1", "1:1", "5:0"], "sum": "7:3"}, {"rank": "2.10", "name": "Heiko Sünnen", "n": 3, "pos": ["", "", "", "0:1", "0:1", "1:1"], "sum": "1:3"}, {"rank": "2.11", "name": "Marius Werner", "n": 0, "pos": ["", "", "", "", "", ""], "sum": "0:0"}, {"rank": "2.12", "name": "Andreas Pfeiffer", "n": 3, "pos": ["", "", "", "", "0:2", "0:1"], "sum": "0:3"}, {"rank": "2.16", "name": "Norbert Kiefer", "n": 1, "pos": ["", "", "0:1", "", "", ""], "sum": "0:1"}, {"rank": "2.18", "name": "Michael Niggemann", "n": 4, "pos": ["", "", "", "", "0:3", "0:1"], "sum": "0:4"}], "doppel": [{"pair": "Alexander Wolf / Bernd Müller", "n": 4, "sum": "3:2"}, {"pair": "Martin Hensgen / Florian Sünnen", "n": 3, "sum": "2:1"}, {"pair": "Maurice Dincher / Florian Sünnen", "n": 2, "sum": "1:1"}, {"pair": "Harald Rieß / Heiko Sünnen", "n": 2, "sum": "1:1"}, {"pair": "Maurice Dincher / Michael Niggemann", "n": 2, "sum": "0:2"}, {"pair": "Alexander Wolf / Martin Hensgen", "n": 2, "sum": "0:2"}, {"pair": "Harald Rieß / Andreas Pfeiffer", "n": 2, "sum": "0:2"}, {"pair": "Martin Hensgen / Harald Rieß", "n": 1, "sum": "1:0"}, {"pair": "Florian Sünnen / Harald Rieß", "n": 1, "sum": "0:1"}, {"pair": "Alexander Wolf / Andreas Pfeiffer", "n": 1, "sum": "0:1"}, {"pair": "Heiko Sünnen / Norbert Kiefer", "n": 1, "sum": "0:1"}, {"pair": "Bernd Müller / Michael Niggemann", "n": 1, "sum": "0:1"}, {"pair": "Harald Rieß / Michael Niggemann", "n": 1, "sum": "0:1"}], "tot": {"kampflosE": "0:1", "einzel": "24:51", "kampflosD": "0:1", "doppel": "8:17", "gesamt": "32:68"}}];
+const MIN_PLAYERS = 6;
+
+const state = { db: null, canWrite: false, players: {}, responses: {}, meId: null, mode: 'login', busy: false, error: '', loaded: false, team: 0, view: 'next', admin: false, adminOpen: false, confirmDel: null, adminMsg: '', notes: {}, openNotes: new Set(), drafts: {} };
+function currentGames() { return (TEAMS[state.team] || TEAMS[0]).games; }
+function loadTeam() {
+  state.team = TEAMS.length > 1 ? -1 : 0;
+  try {
+    const v = localStorage.getItem('mettlach-team');
+    if (v !== null) { const t = +v; if (t < TEAMS.length && t >= (TEAMS.length > 1 ? -1 : 0)) state.team = t; }
+  } catch (e) { /* ignorieren */ }
+}
+function goHome() {
+  state.team = TEAMS.length > 1 ? -1 : 0; saveTeam(); state.view = 'next';
+  render();
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { /* ignorieren */ }
+}
+function saveTeam() { try { localStorage.setItem('mettlach-team', String(state.team)); } catch (e) { /* ignorieren */ } }
+
+const $ = (id) => document.getElementById(id);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === false || v == null) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(kid));
+  return el;
+}
+
+/* ---------- Datum ---------- */
+function parts(iso) { const m = iso.match(/^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); return { y: +m[1], mo: +m[2], d: +m[3], hh: +m[4], mm: +m[5] }; }
+function when(iso) { const p = parts(iso); return new Date(p.y, p.mo - 1, p.d, p.hh, p.mm); }
+const fDow = new Intl.DateTimeFormat('de-DE', { weekday: 'short' });
+const fMon = new Intl.DateTimeFormat('de-DE', { month: 'short' });
+const fMonLong = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' });
+const fFull = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+const pad = (n) => String(n).padStart(2, '0');
+function timeText(iso) { const p = parts(iso); return pad(p.hh) + ':' + pad(p.mm) + ' Uhr'; }
+function daysUntil(date) {
+  const a = new Date(); a.setHours(0, 0, 0, 0);
+  const b = new Date(date); b.setHours(0, 0, 0, 0);
+  return Math.round((b - a) / 86400000);
+}
+
+/* ---------- Anmeldung ---------- */
+function slug(name) {
+  return name.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+function fallbackHash(s) {
+  let a = 0x811c9dc5, b = 0x1b873593;
+  for (let i = 0; i < s.length; i++) { a = Math.imul(a ^ s.charCodeAt(i), 16777619); b = Math.imul(b + s.charCodeAt(i), 2246822519) ^ (a >>> 13); }
+  return (a >>> 0).toString(16) + (b >>> 0).toString(16);
+}
+async function hashPin(salt, pin) {
+  const text = salt + ':' + pin;
+  try {
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map((x) => x.toString(16).padStart(2, '0')).join('');
+    }
+  } catch (e) { /* weiter mit der einfachen Prüfsumme */ }
+  return fallbackHash(text);
+}
+function saveMe(id) { try { if (id) localStorage.setItem('mettlach-player', id); else localStorage.removeItem('mettlach-player'); } catch (e) { /* ignorieren */ } }
+function loadMe() { try { return localStorage.getItem('mettlach-player'); } catch (e) { return null; } }
+
+async function login(id, pin) {
+  const p = state.players[id];
+  if (!p) { state.error = 'Bitte wähle deinen Namen aus.'; return render(); }
+  if (!/^\d{4}$/.test(pin)) { state.error = 'Die PIN besteht aus 4 Ziffern.'; return render(); }
+  state.busy = true; render();
+  const hash = await hashPin(p.salt, pin);
+  state.busy = false;
+  if (hash !== p.pin) { state.error = 'Die PIN stimmt nicht.'; return render(); }
+  state.meId = id; state.error = ''; saveMe(id); render();
+}
+async function register(name, pin) {
+  name = name.trim().replace(/\s+/g, ' ');
+  const id = slug(name);
+  if (name.length < 2 || !id) { state.error = 'Bitte gib deinen Namen ein.'; return render(); }
+  if (!/^\d{4}$/.test(pin)) { state.error = 'Die PIN besteht aus 4 Ziffern.'; return render(); }
+  if (state.players[id]) { state.error = 'Diesen Namen gibt es schon. Melde dich damit an.'; return render(); }
+  state.busy = true; render();
+  try {
+    const salt = Math.random().toString(36).slice(2, 10);
+    const hash = await hashPin(salt, pin);
+    await state.db.doc('players/' + id).set({ name, salt, pin: hash, created: Date.now() });
+    state.meId = id; state.mode = 'login'; state.error = ''; saveMe(id);
+  } catch (e) {
+    state.error = e && e.code === 'invalid_argument' ? 'Du hast hier keine Schreibrechte.' : 'Das hat nicht geklappt. Versuche es gleich noch einmal.';
+    if (e && e.code === 'invalid_argument') state.canWrite = false;
+  }
+  state.busy = false; render();
+}
+function logout() { state.meId = null; saveMe(null); state.error = ''; render(); }
+
+function renderAccount() {
+  const box = $('account');
+  box.replaceChildren();
+  if (!state.db) return;
+  if (!state.canWrite) {
+    box.append(h('div', { class: 'card login' }, h('h2', null, 'Nur ansehen'),
+      h('p', { class: 'note' }, 'Zum Zu- und Absagen brauchst du Schreibrechte auf dieser Seite. Frag den, der sie veröffentlicht hat.')));
+    return;
+  }
+  const me = state.players[state.meId];
+  if (me) {
+    box.append(h('div', { class: 'card who' }, h('span', null, 'Angemeldet als ', h('b', null, me.name)),
+      h('button', { class: 'btn link', type: 'button', onclick: logout }, 'Abmelden')));
+    return;
+  }
+  const names = Object.entries(state.players).sort((a, b) => a[1].name.localeCompare(b[1].name, 'de'));
+  const reg = state.mode === 'register' || names.length === 0;
+  const pin = h('input', { class: 'field', id: 'pin', type: 'password', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', placeholder: 'PIN (4 Ziffern)', 'aria-label': 'PIN mit 4 Ziffern' });
+  let form;
+  if (reg) {
+    const nameIn = h('input', { class: 'field', id: 'newname', type: 'text', maxlength: '40', autocomplete: 'off', placeholder: 'Dein Name', 'aria-label': 'Dein Name' });
+    form = h('form', { class: 'row', onsubmit: (e) => { e.preventDefault(); register(nameIn.value, pin.value); } },
+      nameIn, pin, h('button', { class: 'btn primary', type: 'submit', disabled: state.busy }, 'Anlegen'));
+  } else {
+    const sel = h('select', { class: 'field', id: 'who', 'aria-label': 'Dein Name' },
+      h('option', { value: '' }, 'Name wählen'), names.map(([id, p]) => h('option', { value: id }, p.name)));
+    form = h('form', { class: 'row', onsubmit: (e) => { e.preventDefault(); login(sel.value, pin.value); } },
+      sel, pin, h('button', { class: 'btn primary', type: 'submit', disabled: state.busy }, 'Anmelden'));
+  }
+  box.append(h('div', { class: 'card login' },
+    h('h2', null, reg ? 'Neu dabei? Lege deinen Namen an' : 'Anmelden'),
+    form,
+    state.error ? h('p', { class: 'msg' }, state.error) : null,
+    names.length ? h('button', { class: 'btn link', type: 'button', onclick: () => { state.mode = reg ? 'login' : 'register'; state.error = ''; render(); } }, reg ? 'Ich habe schon einen Namen' : 'Neu dabei? Name anlegen') : null,
+    h('p', { class: 'note' }, 'Die PIN schützt vor Versehen, nicht vor Absicht. Wähle keine PIN, die du sonst irgendwo nutzt.')));
+}
+
+/* ---------- Zu- und Absagen ---------- */
+function answersFor(gameId) {
+  const out = { yes: [], no: [] };
+  for (const r of Object.values(state.responses)) if (r.gameId === gameId && out[r.status]) out[r.status].push(r);
+  for (const k of ['yes', 'no']) out[k].sort((a, b) => String(a.name).localeCompare(String(b.name), 'de'));
+  return out;
+}
+async function answer(gameId, status) {
+  if (state.busy || !state.meId) return;
+  setStatus('');
+  const me = state.players[state.meId];
+  const ref = state.db.doc('responses/' + gameId + '__' + state.meId);
+  const current = state.responses[gameId + '__' + state.meId];
+  state.busy = true; render();
+  try {
+    if (current && current.status === status) await ref.delete();
+    else await ref.set({ gameId, pid: state.meId, name: me.name, status, at: Date.now() });
+  } catch (e) {
+    setStatus('Das hat nicht geklappt. Versuche es gleich noch einmal.');
+    if (e && e.code === 'invalid_argument') state.canWrite = false;
+  }
+  state.busy = false; render();
+}
+
+/* ---------- Spiele ---------- */
+/* ---------- Mitteilungen ---------- */
+function noteTime(at) {
+  const d = new Date(at);
+  return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '. ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function notesFor(gameId) {
+  return Object.entries(state.notes).filter(([, n]) => n.gameId === gameId).map(([id, n]) => Object.assign({ id }, n)).sort((a, b) => a.at - b.at);
+}
+async function postNote(gameId, text) {
+  text = text.trim().slice(0, 200);
+  const me = state.players[state.meId];
+  if (!text || !me || state.busy) return;
+  setStatus('');
+  state.busy = true; state.openNotes.add(gameId); render();
+  try {
+    await state.db.collection('notes').doc().set({ gameId, pid: state.meId, name: me.name, text, at: Date.now() });
+    delete state.drafts[gameId];
+  } catch (e) {
+    setStatus('Die Mitteilung konnte nicht gesendet werden. Versuche es gleich noch einmal.');
+    if (e && e.code === 'invalid_argument') state.canWrite = false;
+  }
+  state.busy = false; render();
+}
+async function deleteNote(id) {
+  if (state.busy) return;
+  setStatus('');
+  state.busy = true; render();
+  try { await state.db.doc('notes/' + id).delete(); } catch (e) { setStatus('Das Löschen hat nicht geklappt.'); }
+  state.busy = false; render();
+}
+function notesBlock(g) {
+  const list = notesFor(g.id);
+  const me = state.players[state.meId];
+  const box = h('details', { class: 'notes', ontoggle: (e) => { if (e.target.open) state.openNotes.add(g.id); else state.openNotes.delete(g.id); } },
+    h('summary', null, 'Mitteilungen' + (list.length ? ' (' + list.length + ')' : '')));
+  if (state.openNotes.has(g.id)) box.setAttribute('open', '');
+  if (list.length) {
+    box.append(h('ul', { class: 'notelist' }, list.map((n) => h('li', null,
+      h('span', { class: 'nmeta' }, n.name + ' · ' + noteTime(n.at)),
+      h('span', { class: 'ntext' }, n.text),
+      n.pid === state.meId ? h('button', { class: 'btn link', type: 'button', disabled: state.busy, onclick: () => deleteNote(n.id) }, 'Löschen') : null))));
+  } else {
+    box.append(h('p', { class: 'note' }, 'Noch keine Mitteilungen.'));
+  }
+  if (state.canWrite && me) {
+    const input = h('input', { class: 'field', id: 'note-' + g.id, type: 'text', maxlength: '200', autocomplete: 'off', placeholder: 'Kurze Mitteilung zum Spiel', 'aria-label': 'Mitteilung zum Spiel gegen ' + g.opp, value: state.drafts[g.id] || '', oninput: (e) => { state.drafts[g.id] = e.target.value; } });
+    box.append(h('form', { class: 'row', onsubmit: (e) => { e.preventDefault(); postNote(g.id, input.value); } },
+      input, h('button', { class: 'btn primary', type: 'submit', disabled: state.busy }, 'Senden')));
+  }
+  return box;
+}
+
+function ballRow(yes) {
+  const row = h('div', { class: 'balls', role: 'img', 'aria-label': yes + ' von ' + MIN_PLAYERS + ' Zusagen' });
+  for (let i = 0; i < MIN_PLAYERS; i++) row.append(h('span', { class: 'b' + (i < yes ? ' on' : '') }));
+  if (yes > MIN_PLAYERS) row.append(h('span', { class: 'plus' }, '+' + (yes - MIN_PLAYERS)));
+  return row;
+}
+
+function gameCard(g, isNext, opts) {
+  opts = opts || {};
+  const date = when(g.start);
+  const ans = answersFor(g.id);
+  const total = Object.keys(state.players).length;
+  const open = Math.max(0, total - ans.yes.length - ans.no.length);
+  const mine = state.responses[g.id + '__' + state.meId];
+  const meOk = state.db && state.canWrite && state.players[state.meId];
+  const days = daysUntil(date);
+  const band = opts.label ? h('div', { class: 'band ' + (g.home ? 'red' : 'black') }, opts.label + ' · ' + (g.home ? 'Heimspiel' : 'Auswärts'))
+    : isNext ? h('div', { class: 'band' }, 'Nächstes Spiel · ' + (days === 0 ? 'heute' : days === 1 ? 'morgen' : 'in ' + days + ' Tagen')) : null;
+  const odd = parts(g.start).hh < 8;
+  const missing = MIN_PLAYERS - ans.yes.length;
+  const urgent = missing > 0 && days <= 7;
+  const ready = !state.db ? null
+    : missing <= 0 ? h('span', { class: 'tag ok' }, 'Komplett · ' + ans.yes.length + ' von ' + MIN_PLAYERS + (ans.yes.length > MIN_PLAYERS ? '+' : ''))
+    : h('span', { class: 'tag ' + (urgent ? 'alarm' : 'warn') }, (missing === 1 ? 'Noch 1 Spieler fehlt' : 'Noch ' + missing + ' Spieler fehlen') + ' · ' + ans.yes.length + ' von ' + MIN_PLAYERS);
+  const maps ='https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(g.hall);
+
+  const info = h('div', { class: 'info' },
+    h('h3', null, (g.home ? 'Heim gegen ' : 'Auswärts bei ') + g.opp),
+    h('p', { class: 'meta' }, opts.compact ? timeText(g.start) : fFull.format(date) + ', ' + timeText(g.start)),
+    h('p', { class: 'meta' }, g.hall + ' · ', h('a', { href: maps, target: '_blank', rel: 'noopener' }, 'Route')),
+    h('div', { class: 'tags' },
+      ready,
+      h('span', { class: 'tag' + (g.home ? ' home' : '') }, g.home ? 'Heimspiel' : 'Auswärts'),
+      h('span', { class: 'tag' }, g.round),
+      g.unclear ? h('span', { class: 'tag warn' }, 'Halle laut Verband unklar') : null,
+      odd ? h('span', { class: 'tag warn' }, 'Uhrzeit prüfen') : null),
+    state.db ? ballRow(ans.yes.length) : null);
+
+  if (meOk) {
+    info.append(h('div', { class: 'answer' },
+      h('button', { class: 'btn yes', type: 'button', 'aria-pressed': String(!!mine && mine.status === 'yes'), disabled: state.busy, onclick: () => answer(g.id, 'yes') }, 'Ich kann'),
+      h('button', { class: 'btn no', type: 'button', 'aria-pressed': String(!!mine && mine.status === 'no'), disabled: state.busy, onclick: () => answer(g.id, 'no') }, 'Ich kann nicht')));
+  }
+  if (state.db) {
+    info.append(h('div', { class: 'count' }, h('b', { class: 'y' }, ans.yes.length + ' zugesagt'), ' · ', h('b', { class: 'n' }, ans.no.length + ' abgesagt'), ' · ' + open + ' offen'));
+    if (ans.yes.length + ans.no.length) {
+      info.append(h('details', { class: 'names' }, h('summary', null, 'Wer?'),
+        h('ul', null, ans.yes.map((r) => h('li', { class: 'y' }, r.name + ' kann')), ans.no.map((r) => h('li', { class: 'n' }, r.name + ' kann nicht')))));
+    }
+  }
+  if (state.db) info.append(notesBlock(g));
+  const dateBox = h('div', { class: 'date ' + (g.home ? 'red' : 'black') },h('span', { class: 'dow' }, fDow.format(date)), h('span', { class: 'day' }, String(parts(g.start).d)), h('span', { class: 'mon' }, fMon.format(date)));
+  return h('article', { class: 'card game' }, band, h('div', { class: 'body' }, opts.compact ? null : dateBox, info));
+}
+
+function renderTabs() {
+  const box = $('teams');
+  box.replaceChildren();
+  if (TEAMS.length < 2) return;
+  const items = [{ label: 'Beide nebeneinander', idx: -1 }].concat(TEAMS.map((t, i) => ({ label: t.label, idx: i })));
+  const bar = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Ansicht wählen' });
+  items.forEach((it) => bar.append(h('button', { class: 'tab', type: 'button', role: 'tab', id: 'tab' + (it.idx + 1), 'aria-selected': String(it.idx === state.team), onclick: () => { state.team = it.idx; saveTeam(); render(); } }, it.label)));
+  box.append(bar);
+}
+
+function renderViewTabs() {
+  const box = $('views');
+  box.replaceChildren();
+  const bar = h('div', { class: 'tabs sub', role: 'tablist', 'aria-label': 'Nächste Spiele, gespielte Spiele, Tabelle oder Bilanz' });
+  [['next', 'Nächste Spiele'], ['played', 'Spiele'], ['tabelle', 'Tabelle'], ['bilanz', 'Bisherige Bilanz']].forEach((it) => bar.append(h('button', { class: 'tab', type: 'button', role: 'tab', id: 'view-' + it[0], 'aria-selected': String(it[0] === state.view), onclick: () => { state.view = it[0]; render(); } }, it[1])));
+  box.append(bar);
+}
+
+function resBadge(g) {
+  if (!g.result) return null;
+  const a = g.result[0], b = g.result[1];
+  const cls = a > b ? 'w' : a < b ? 'l' : 'd';
+  const word = a > b ? 'Sieg' : a < b ? 'Niederlage' : 'Unentschieden';
+  return h('span', { class: 'res ' + cls, title: word }, a + ':' + b + ' · ' + word);
+}
+
+function pastRow(g, label) {
+  return h('li', null, h('span', null, pad(parts(g.start).d) + '.' + pad(parts(g.start).mo) + '.' + parts(g.start).y),
+    h('span', null, (label ? label + ': ' : '') + (g.home ? 'Heim gegen ' : 'Auswärts bei ') + g.opp), resBadge(g));
+}
+
+function pastCard(list) {
+  return h('details', { class: 'card past', open: '' }, h('summary', null, 'Bereits gespielt (' + list.length + ')'), h('ul', null, list));
+}
+
+function tableCard(t) {
+  const tb = t.table;
+  if (!tb) return null;
+  const me = tb.rows.find((r) => r.name === t.club);
+  const head = h('tr', null, ['Pl.', 'Mannschaft', 'Sp.', 'S', 'U', 'N', 'Spiele', '+/−', 'Punkte'].map((x) => h('th', { scope: 'col' }, x)));
+  const rows = tb.rows.map((r) => h('tr', { class: r.name === t.club ? 'me' : '' },
+    [String(r.rank), r.name, String(r.played), String(r.w), String(r.d), String(r.l), r.goals, (r.diff > 0 ? '+' : '') + r.diff, r.pts].map((x) => h('td', null, x))));
+  return h('article', { class: 'card tbl' },
+    h('h3', null, t.label + ' · ' + tb.title),
+    me ? h('p', { class: 'rank' }, 'Platz ' + me.rank + ' von ' + tb.rows.length + ' · ' + me.pts + ' Punkte') : null,
+    h('div', { class: 'scroll' }, h('table', null, h('thead', null, head), h('tbody', null, rows))),
+    h('p', { class: 'asof' }, 'Stand ' + tb.asOf.split(' ')[0] + ' (aus der PDF von mytischtennis.de, nicht automatisch)'));
+}
+
+function renderTables() {
+  const box = $('tables');
+  box.replaceChildren();
+  const list = state.team === -1 ? TEAMS : [TEAMS[state.team] || TEAMS[0]];
+  list.forEach((t) => { const c = tableCard(t); if (c) box.append(c); });
+  box.classList.toggle('pair', state.team === -1);
+}
+
+function dayNote(entries) {
+  if (entries.length === 1) return 'Nur ' + entries[0].label + ' spielt';
+  const homes = entries.filter((e) => e.g.home);
+  const away = entries.filter((e) => !e.g.home);
+  if (!away.length) return 'Beide Mannschaften zu Hause';
+  if (!homes.length) return 'Beide Mannschaften auswärts';
+  return homes.map((e) => e.label).join(', ') + ' zu Hause, ' + away.map((e) => e.label).join(', ') + ' auswärts';
+}
+
+function renderBoth() {
+  const now = new Date();
+  const days = new Map();
+  const past = [];
+  TEAMS.forEach((t, ti) => t.games.forEach((g) => {
+    if (when(g.end) < now) { past.push({ g, label: t.label }); return; }
+    const k = g.start.slice(0, 10);
+    if (!days.has(k)) days.set(k, []);
+    days.get(k).push({ g, ti, label: t.label });
+  }));
+  const up = $('upcoming');
+  up.replaceChildren();
+  let lastMonth = '';
+  [...days.keys()].sort().forEach((k, i) => {
+    const entries = days.get(k);
+    const date = when(entries[0].g.start);
+    const m = fMonLong.format(date);
+    if (m !== lastMonth) { up.append(h('div', { class: 'month' }, m)); lastMonth = m; }
+    const n = daysUntil(date);
+    const sameHome = entries.length > 1 && entries.every((e) => e.g.home);
+    const head = h('div', { class: 'dayhead' },
+      h('h3', null, fFull.format(date)),
+      h('div', { class: 'tags' },
+        i === 0 ? h('span', { class: 'tag next' }, 'Nächster Spieltag · ' + (n === 0 ? 'heute' : n === 1 ? 'morgen' : 'in ' + n + ' Tagen')) : null,
+        h('span', { class: 'tag' + (sameHome ? ' home' : '') }, dayNote(entries))));
+    const cols = TEAMS.map((t, ti) => {
+      const mine = entries.filter((e) => e.ti === ti);
+      return h('div', { class: 'cell' }, mine.length ? mine.map((e) => gameCard(e.g, false, { compact: true, label: e.label })) : h('p', { class: 'note free' }, t.label + ' spielfrei'));
+    });
+    up.append(h('section', { class: 'day' }, head, h('div', { class: 'pair' }, cols)));
+  });
+  if (!days.size) up.append(h('p', { class: 'note' }, 'Keine weiteren Spiele in dieser Saison.'));
+
+  past.sort((a, b) => a.g.start.localeCompare(b.g.start));
+  const pb = $('past');
+  pb.replaceChildren();
+  if (past.length) pb.append(pastCard(past.map((p) => pastRow(p.g, p.label))));
+}
+
+function renderGames() {
+  if (state.team === -1) { renderBoth(); return; }
+  const now = new Date();
+  const GAMES = currentGames();
+  const upcoming = GAMES.filter((g) => when(g.end) >= now);
+  const past = GAMES.filter((g) => when(g.end) < now);
+  const up = $('upcoming');
+  up.replaceChildren();
+  let lastMonth = '';
+  upcoming.forEach((g, i) => {
+    const m = fMonLong.format(when(g.start));
+    if (m !== lastMonth) { up.append(h('div', { class: 'month' }, m)); lastMonth = m; }
+    up.append(gameCard(g, i === 0));
+  });
+  if (!upcoming.length) up.append(h('p', { class: 'note' }, 'Keine weiteren Spiele in dieser Saison.'));
+
+  const pb = $('past');
+  pb.replaceChildren();
+  if (past.length) {
+    pb.append(pastCard(past.map((g) => pastRow(g))));
+  }
+}
+
+function render() {
+  const ae = document.activeElement;
+  const keep = ae && ae.id;
+  const sel = ae && typeof ae.selectionStart === 'number' ? [ae.selectionStart, ae.selectionEnd] : null;
+  const t = TEAMS[state.team] || TEAMS[0];
+  $('wrap').classList.toggle('wide', state.team === -1);
+  $('eyebrow').textContent = state.team === -1 ? TEAMS.map((x) => x.label + ': ' + x.league).join(' · ') + ' · Saison 2026/27' : 'Liga ' + t.league + ' · Saison 2026/27';
+  $('club').textContent = state.team === -1 ? 'TV Mettlach 1885' : t.club;
+  renderAccount();
+  renderAdmin();
+  renderTabs();
+  renderViewTabs();
+  $('upcoming').hidden = state.view !== 'next';
+  $('past').hidden = state.view !== 'played';
+  $('tables').hidden = state.view !== 'tabelle';
+  $('bilanz').hidden = state.view !== 'bilanz';
+  renderBilanz();
+  renderGames();
+  renderTables();
+  if (keep) {
+    const el = document.getElementById(keep);
+    if (el && el !== document.activeElement) {
+      el.focus({ preventScroll: true });
+      if (sel) { try { el.setSelectionRange(sel[0], sel[1]); } catch (e) { /* kein Textfeld */ } }
+    }
+  }
+}
+
+/* ---------- Verwaltung (nur Besitzer der Seite) ---------- */
+async function adminSetPin(id, pin) {
+  if (state.busy) return;
+  state.adminMsg = '';
+  if (!/^\d{4}$/.test(pin)) { state.adminMsg = 'Die neue PIN besteht aus 4 Ziffern.'; return render(); }
+  state.busy = true; render();
+  try {
+    const salt = Math.random().toString(36).slice(2, 10);
+    const hash = await hashPin(salt, pin);
+    await state.db.doc('players/' + id).update({ salt, pin: hash });
+    delete state.drafts['pin_' + id];
+    state.adminMsg = 'Neue PIN für ' + state.players[id].name + ' ist gespeichert.';
+  } catch (e) { state.adminMsg = 'Das hat nicht geklappt. Versuche es gleich noch einmal.'; }
+  state.busy = false; render();
+}
+async function adminRemove(id) {
+  if (state.busy) return;
+  const name = state.players[id] ? state.players[id].name : id;
+  state.adminMsg = '';
+  state.busy = true; render();
+  try {
+    const mine = Object.keys(state.responses).filter((k) => k.endsWith('__' + id));
+    for (const k of mine) await state.db.doc('responses/' + k).delete();
+    await state.db.doc('players/' + id).delete();
+    state.confirmDel = null;
+    state.adminMsg = name + ' wurde entfernt.';
+  } catch (e) { state.adminMsg = 'Das Entfernen hat nicht geklappt. Versuche es gleich noch einmal.'; }
+  state.busy = false; render();
+}
+function renderAdmin() {
+  const box = $('admin');
+  box.replaceChildren();
+  if (!state.db || !state.admin) return;
+  const names = Object.entries(state.players).sort((a, b) => a[1].name.localeCompare(b[1].name, 'de'));
+  const d = h('details', { class: 'card admin', ontoggle: (e) => { state.adminOpen = e.target.open; } },
+    h('summary', null, 'Verwaltung (nur für dich) · ' + names.length + (names.length === 1 ? ' Mitglied' : ' Mitglieder')));
+  if (state.adminOpen) d.setAttribute('open', '');
+  if (state.adminMsg) d.append(h('p', { class: 'msg' }, state.adminMsg));
+  if (!names.length) d.append(h('p', { class: 'note' }, 'Noch niemand angemeldet.'));
+  const ul = h('ul', { class: 'adminlist' });
+  names.forEach(([id, p]) => {
+    const pin = h('input', { class: 'field', id: 'pin_' + id, type: 'password', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', placeholder: 'Neue PIN', 'aria-label': 'Neue PIN für ' + p.name, value: state.drafts['pin_' + id] || '', oninput: (e) => { state.drafts['pin_' + id] = e.target.value; } });
+    const li = h('li', null, h('b', null, p.name),
+      h('form', { class: 'row', onsubmit: (e) => { e.preventDefault(); adminSetPin(id, pin.value); } },
+        pin, h('button', { class: 'btn primary', type: 'submit', disabled: state.busy }, 'PIN ändern'),
+        state.confirmDel === id
+          ? [h('span', { class: 'note' }, 'Wirklich entfernen?'),
+             h('button', { class: 'btn danger', type: 'button', disabled: state.busy, onclick: () => adminRemove(id) }, 'Ja, entfernen'),
+             h('button', { class: 'btn', type: 'button', onclick: () => { state.confirmDel = null; render(); } }, 'Abbrechen')]
+          : h('button', { class: 'btn', type: 'button', disabled: state.busy, onclick: () => { state.confirmDel = id; state.adminMsg = ''; render(); } }, 'Entfernen')));
+    ul.append(li);
+  });
+  d.append(ul);
+  if (names.length) d.append(h('p', { class: 'note' }, 'Beim Entfernen werden Name, PIN und Zu-/Absagen gelöscht. Mitteilungen bleiben stehen.'));
+  box.append(d);
+}
+
+/* ---------- Bisherige Bilanz ---------- */
+function bilanzCard(t, b) {
+  if (!b) return null;
+  const head = h('tr', null, ['Rang', 'Name', 'Einsätze', '1', '2', '3', '4', '5', '6', 'Gesamt'].map((x) => h('th', { scope: 'col' }, x)));
+  const rows = b.einzel.map((r) => h('tr', null, [r.rank, r.name, String(r.n)].concat(r.pos, [r.sum]).map((x) => h('td', null, x))));
+  if (b.tot.kampflosE) rows.push(h('tr', { class: 'sub' }, h('td', { colspan: '9' }, '„kampflos“-Einzel'), h('td', null, b.tot.kampflosE)));
+  rows.push(h('tr', { class: 'sum' }, h('td', { colspan: '9' }, 'Einzel gesamt'), h('td', null, b.tot.einzel)));
+  const dh = h('tr', null, ['Doppel', 'Einsätze', 'Bilanz'].map((x) => h('th', { scope: 'col' }, x)));
+  const dr = b.doppel.map((r) => h('tr', null, [r.pair, String(r.n), r.sum].map((x) => h('td', null, x))));
+  if (b.tot.kampflosD) dr.push(h('tr', { class: 'sub' }, h('td', { colspan: '2' }, '„kampflos“-Doppel'), h('td', null, b.tot.kampflosD)));
+  dr.push(h('tr', { class: 'sum' }, h('td', { colspan: '2' }, 'Doppel gesamt'), h('td', null, b.tot.doppel)));
+  return h('article', { class: 'card tbl bil' },
+    h('h3', null, t.label + ' · ' + t.league),
+    h('p', { class: 'rank' }, 'Gesamtbilanz ' + b.tot.gesamt + ' (Einzel ' + b.tot.einzel + ' · Doppel ' + b.tot.doppel + ')'),
+    h('div', { class: 'scroll' }, h('table', null, h('thead', null, head), h('tbody', null, rows))),
+    h('p', { class: 'asof' }, 'Die Spalten 1 bis 6 zeigen die Bilanz auf der jeweiligen Position in der Aufstellung.'),
+    h('div', { class: 'scroll' }, h('table', { class: 'dbl' }, h('thead', null, dh), h('tbody', null, dr))),
+    h('p', { class: 'asof' }, 'Stand 30.11.2026 (von mytischtennis.de, nicht automatisch)'));
+}
+function renderBilanz() {
+  const box = $('bilanz');
+  box.replaceChildren();
+  const idx = state.team === -1 ? TEAMS.map((_, i) => i) : [state.team];
+  idx.forEach((i) => { const c = bilanzCard(TEAMS[i], BILANZ[i]); if (c) box.append(c); });
+}
+
+function setStatus(text) { const s = $('status'); s.hidden = !text; s.textContent = text || ''; }
+
+/* ---------- Start ---------- */
+async function boot() {
+  const clubEl = $('club');
+  clubEl.setAttribute('role', 'button'); clubEl.setAttribute('tabindex', '0'); clubEl.setAttribute('title', 'Zurück zum Start');
+  clubEl.addEventListener('click', goHome);
+  clubEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goHome(); } });
+  loadTeam();
+  render();
+  const c = window.claude;
+  if (!c || !c.use) { setStatus('Zu- und Absagen sind hier gerade nicht möglich. Du siehst den Spielplan.'); return; }
+  const db = await c.use('db');
+  const user = await c.use('user');
+  if (!db) { setStatus('Zu- und Absagen sind hier gerade nicht möglich. Du siehst den Spielplan.'); return; }
+  state.db = db;
+  let allowed = null;
+  try { allowed = user ? await user.can('data.write') : null; } catch (e) { allowed = null; }
+  state.canWrite = allowed !== false;
+  try { state.admin = user ? (await user.isOwner()) === true : false; } catch (e) { state.admin = false; }
+  state.meId = loadMe();
+  setStatus('Zu- und Absagen werden geladen …');
+  const timer = setTimeout(() => setStatus('Die Zu- und Absagen sind gerade nicht erreichbar. Sie sind eventuell nicht aktuell.'), 10000);
+  let first = { p: false, r: false };
+  const done = () => { if (first.p && first.r) { clearTimeout(timer); setStatus(''); } };
+  const fail = () => { clearTimeout(timer); setStatus('Die Zu- und Absagen konnten nicht geladen werden.'); };
+  db.collection('players').onSnapshot((snap) => {
+    state.players = {}; snap.docs.forEach((d) => { state.players[d.id] = d.data(); });
+    if (state.meId && !state.players[state.meId] && !snap.metadata.fromCache) state.meId = null;
+    if (!snap.metadata.fromCache) { first.p = true; done(); }
+    render();
+  }, fail);
+  db.collection('notes').onSnapshot((snap) => {
+    state.notes = {}; snap.docs.forEach((d) => { state.notes[d.id] = d.data(); });
+    render();
+  }, () => { /* Mitteilungen bleiben leer */ });
+  db.collection('responses').onSnapshot((snap) => {
+    state.responses = {}; snap.docs.forEach((d) => { state.responses[d.id] = d.data(); });
+    if (!snap.metadata.fromCache) { first.r = true; done(); }
+    render();
+  }, fail);
+}
+boot();
+</script>

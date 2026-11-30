@@ -1,0 +1,1048 @@
+{
+ "title": "Bezirksliga Gruppe D",
+ "asOf": "30.11.2026 21:09",
+ "table": [
+  {
+   "rank": 1,
+   "name": "TTF Merzig e.V.",
+   "played": 8,
+   "w": 8,
+   "d": 0,
+   "l": 0,
+   "goals": "72:12",
+   "diff": 60,
+   "pts": "16:0"
+  },
+  {
+   "rank": 2,
+   "name": "SG Niedtal",
+   "played": 8,
+   "w": 6,
+   "d": 0,
+   "l": 2,
+   "goals": "59:40",
+   "diff": 19,
+   "pts": "12:4"
+  },
+  {
+   "rank": 3,
+   "name": "TTG Dillingen",
+   "played": 8,
+   "w": 5,
+   "d": 0,
+   "l": 3,
+   "goals": "55:37",
+   "diff": 18,
+   "pts": "10:6"
+  },
+  {
+   "rank": 4,
+   "name": "TTC Hülzweiler",
+   "played": 8,
+   "w": 5,
+   "d": 0,
+   "l": 3,
+   "goals": "53:49",
+   "diff": 4,
+   "pts": "10:6"
+  },
+  {
+   "rank": 5,
+   "name": "TV Mettlach 1885",
+   "played": 8,
+   "w": 4,
+   "d": 1,
+   "l": 3,
+   "goals": "54:50",
+   "diff": 4,
+   "pts": "9:7"
+  },
+  {
+   "rank": 6,
+   "name": "SG RB Westsaar III",
+   "played": 8,
+   "w": 4,
+   "d": 0,
+   "l": 4,
+   "goals": "47:59",
+   "diff": -12,
+   "pts": "8:8"
+  },
+  {
+   "rank": 7,
+   "name": "TTC Ensdorf",
+   "played": 8,
+   "w": 2,
+   "d": 0,
+   "l": 6,
+   "goals": "47:58",
+   "diff": -11,
+   "pts": "4:12"
+  },
+  {
+   "rank": 8,
+   "name": "TTF Besseringen II",
+   "played": 8,
+   "w": 2,
+   "d": 0,
+   "l": 6,
+   "goals": "41:57",
+   "diff": -16,
+   "pts": "4:12"
+  },
+  {
+   "rank": 9,
+   "name": "TTSV Saarlouis-Fraulautern II",
+   "played": 8,
+   "w": 1,
+   "d": 2,
+   "l": 5,
+   "goals": "39:67",
+   "diff": -28,
+   "pts": "4:12"
+  },
+  {
+   "rank": 10,
+   "name": "TTC Berus III",
+   "played": 8,
+   "w": 1,
+   "d": 1,
+   "l": 6,
+   "goals": "27:65",
+   "diff": -38,
+   "pts": "3:13"
+  }
+ ],
+ "rows": [
+  {
+   "date": "2026-09-12",
+   "time": "03:30",
+   "flags": "v",
+   "home": "TTG Dillingen",
+   "guest": "TV Mettlach 1885",
+   "res": [
+    7,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-12",
+   "time": "18:00",
+   "flags": "",
+   "home": "TTF Besseringen II",
+   "guest": "TTF Merzig e.V.",
+   "res": [
+    2,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-12",
+   "time": "18:30",
+   "flags": "v",
+   "home": "TTC Hülzweiler",
+   "guest": "TTSV Saarlouis-Fraulautern II",
+   "res": [
+    9,
+    3
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-12",
+   "time": "18:30",
+   "flags": "t",
+   "home": "SG RB Westsaar III",
+   "guest": "SG Niedtal",
+   "res": [
+    6,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-19",
+   "time": "18:00",
+   "flags": "t/v",
+   "home": "TTF Besseringen II",
+   "guest": "SG Niedtal",
+   "res": [
+    5,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-19",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG RB Westsaar III",
+   "guest": "TTC Ensdorf",
+   "res": [
+    9,
+    5
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-19",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTF Merzig e.V.",
+   "guest": "TTG Dillingen",
+   "res": [
+    9,
+    2
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-19",
+   "time": "19:30",
+   "flags": "",
+   "home": "TV Mettlach 1885",
+   "guest": "TTC Hülzweiler",
+   "res": [
+    2,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-26",
+   "time": "18:00",
+   "flags": "",
+   "home": "TTF Besseringen II",
+   "guest": "SG RB Westsaar III",
+   "res": [
+    6,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-26",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Hülzweiler",
+   "guest": "TTF Merzig e.V.",
+   "res": [
+    0,
+    9
+   ],
+   "na": true
+  },
+  {
+   "date": "2026-09-26",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTG Dillingen",
+   "guest": "TTC Berus III",
+   "res": [
+    9,
+    0
+   ],
+   "na": true
+  },
+  {
+   "date": "2026-09-26",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTSV Saarlouis-Fraulautern II",
+   "guest": "TV Mettlach 1885",
+   "res": [
+    8,
+    8
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-28",
+   "time": "19:00",
+   "flags": "v",
+   "home": "TTC Berus III",
+   "guest": "TTSV Saarlouis-Fraulautern II",
+   "res": [
+    8,
+    8
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-10-01",
+   "time": "19:45",
+   "flags": "v",
+   "home": "TTC Ensdorf",
+   "guest": "TTC Berus III",
+   "res": [
+    9,
+    0
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-10-06",
+   "time": "19:00",
+   "flags": "v",
+   "home": "SG Niedtal",
+   "guest": "TTC Ensdorf",
+   "res": [
+    9,
+    3
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-10-24",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG RB Westsaar III",
+   "guest": "TTG Dillingen",
+   "res": [
+    1,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-10-24",
+   "time": "18:30",
+   "flags": "t",
+   "home": "TTC Hülzweiler",
+   "guest": "TTC Berus III",
+   "res": [
+    3,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-10-24",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTF Merzig e.V.",
+   "guest": "TTSV Saarlouis-Fraulautern II",
+   "res": [
+    9,
+    3
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-10-24",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG Niedtal",
+   "guest": "TV Mettlach 1885",
+   "res": [
+    9,
+    7
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-10-24",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Ensdorf",
+   "guest": "TTF Besseringen II",
+   "res": [
+    9,
+    4
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-10-27",
+   "time": "19:30",
+   "flags": "v",
+   "home": "TTC Hülzweiler",
+   "guest": "SG Niedtal",
+   "res": [
+    9,
+    5
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-07",
+   "time": "18:00",
+   "flags": "",
+   "home": "TTF Besseringen II",
+   "guest": "TTC Berus III",
+   "res": [
+    9,
+    0
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-07",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTSV Saarlouis-Fraulautern II",
+   "guest": "SG RB Westsaar III",
+   "res": [
+    5,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-07",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTG Dillingen",
+   "guest": "TTC Ensdorf",
+   "res": [
+    9,
+    4
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-07",
+   "time": "19:30",
+   "flags": "",
+   "home": "TV Mettlach 1885",
+   "guest": "TTF Merzig e.V.",
+   "res": [
+    1,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-14",
+   "time": "18:00",
+   "flags": "",
+   "home": "TTF Besseringen II",
+   "guest": "TTG Dillingen",
+   "res": [
+    0,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-14",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG RB Westsaar III",
+   "guest": "TV Mettlach 1885",
+   "res": [
+    2,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-14",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Ensdorf",
+   "guest": "TTC Hülzweiler",
+   "res": [
+    6,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-14",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Berus III",
+   "guest": "TTF Merzig e.V.",
+   "res": [
+    2,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-14",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG Niedtal",
+   "guest": "TTSV Saarlouis-Fraulautern II",
+   "res": [
+    9,
+    0
+   ],
+   "na": true
+  },
+  {
+   "date": "2026-11-19",
+   "time": "19:00",
+   "flags": "v",
+   "home": "TTC Hülzweiler",
+   "guest": "TTF Besseringen II",
+   "res": [
+    9,
+    6
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-21",
+   "time": "16:00",
+   "flags": "v",
+   "home": "TTG Dillingen",
+   "guest": "SG Niedtal",
+   "res": [
+    1,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-21",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTF Merzig e.V.",
+   "guest": "SG RB Westsaar III",
+   "res": [
+    9,
+    2
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-21",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTSV Saarlouis-Fraulautern II",
+   "guest": "TTC Ensdorf",
+   "res": [
+    9,
+    6
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-21",
+   "time": "19:30",
+   "flags": "",
+   "home": "TV Mettlach 1885",
+   "guest": "TTC Berus III",
+   "res": [
+    9,
+    1
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-28",
+   "time": "18:00",
+   "flags": "",
+   "home": "TTF Besseringen II",
+   "guest": "TTSV Saarlouis-Fraulautern II",
+   "res": [
+    9,
+    3
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-28",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG RB Westsaar III",
+   "guest": "TTC Berus III",
+   "res": [
+    9,
+    7
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-28",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTG Dillingen",
+   "guest": "TTC Hülzweiler",
+   "res": [
+    9,
+    5
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-28",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG Niedtal",
+   "guest": "TTF Merzig e.V.",
+   "res": [
+    0,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-28",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Ensdorf",
+   "guest": "TV Mettlach 1885",
+   "res": [
+    5,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-12-05",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Hülzweiler",
+   "guest": "SG RB Westsaar III",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2026-12-05",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Berus III",
+   "guest": "SG Niedtal",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2026-12-05",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTF Merzig e.V.",
+   "guest": "TTC Ensdorf",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2026-12-05",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTSV Saarlouis-Fraulautern II",
+   "guest": "TTG Dillingen",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2026-12-05",
+   "time": "19:30",
+   "flags": "",
+   "home": "TV Mettlach 1885",
+   "guest": "TTF Besseringen II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-23",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTSV Saarlouis-Fraulautern II",
+   "guest": "TTC Hülzweiler",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-23",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Berus III",
+   "guest": "TTC Ensdorf",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-23",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTF Merzig e.V.",
+   "guest": "TTF Besseringen II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-23",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG RB Westsaar III",
+   "guest": "SG Niedtal",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-23",
+   "time": "19:30",
+   "flags": "",
+   "home": "TV Mettlach 1885",
+   "guest": "TTG Dillingen",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-30",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Ensdorf",
+   "guest": "SG RB Westsaar III",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-30",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Hülzweiler",
+   "guest": "TV Mettlach 1885",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-30",
+   "time": "18:30",
+   "flags": "t",
+   "home": "SG Niedtal",
+   "guest": "TTF Besseringen II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-30",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTG Dillingen",
+   "guest": "TTF Merzig e.V.",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-30",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTSV Saarlouis-Fraulautern II",
+   "guest": "TTC Berus III",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-20",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG RB Westsaar III",
+   "guest": "TTF Besseringen II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-20",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTF Merzig e.V.",
+   "guest": "TTC Hülzweiler",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-20",
+   "time": "18:30",
+   "flags": "t",
+   "home": "TTG Dillingen",
+   "guest": "TTC Berus III",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-20",
+   "time": "18:30",
+   "flags": "t",
+   "home": "TTC Ensdorf",
+   "guest": "SG Niedtal",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-20",
+   "time": "19:30",
+   "flags": "",
+   "home": "TV Mettlach 1885",
+   "guest": "TTSV Saarlouis-Fraulautern II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-27",
+   "time": "18:00",
+   "flags": "",
+   "home": "TTF Besseringen II",
+   "guest": "TTC Ensdorf",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-27",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTG Dillingen",
+   "guest": "SG RB Westsaar III",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-27",
+   "time": "18:30",
+   "flags": "t",
+   "home": "TTC Berus III",
+   "guest": "TTC Hülzweiler",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-27",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTSV Saarlouis-Fraulautern II",
+   "guest": "TTF Merzig e.V.",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-27",
+   "time": "19:30",
+   "flags": "",
+   "home": "TV Mettlach 1885",
+   "guest": "SG Niedtal",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-06",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG RB Westsaar III",
+   "guest": "TTSV Saarlouis-Fraulautern II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-06",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG Niedtal",
+   "guest": "TTC Hülzweiler",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-06",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Berus III",
+   "guest": "TTF Besseringen II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-06",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTF Merzig e.V.",
+   "guest": "TV Mettlach 1885",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-06",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Ensdorf",
+   "guest": "TTG Dillingen",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-13",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Hülzweiler",
+   "guest": "TTC Ensdorf",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-13",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTF Merzig e.V.",
+   "guest": "TTC Berus III",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-13",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTSV Saarlouis-Fraulautern II",
+   "guest": "SG Niedtal",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-13",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTG Dillingen",
+   "guest": "TTF Besseringen II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-13",
+   "time": "19:30",
+   "flags": "",
+   "home": "TV Mettlach 1885",
+   "guest": "SG RB Westsaar III",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-20",
+   "time": "18:00",
+   "flags": "",
+   "home": "TTF Besseringen II",
+   "guest": "TTC Hülzweiler",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-20",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG RB Westsaar III",
+   "guest": "TTF Merzig e.V.",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-20",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Berus III",
+   "guest": "TV Mettlach 1885",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-20",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG Niedtal",
+   "guest": "TTG Dillingen",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-20",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Ensdorf",
+   "guest": "TTSV Saarlouis-Fraulautern II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-17",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Berus III",
+   "guest": "SG RB Westsaar III",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-17",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Hülzweiler",
+   "guest": "TTG Dillingen",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-17",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTF Merzig e.V.",
+   "guest": "SG Niedtal",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-17",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTSV Saarlouis-Fraulautern II",
+   "guest": "TTF Besseringen II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-17",
+   "time": "19:30",
+   "flags": "",
+   "home": "TV Mettlach 1885",
+   "guest": "TTC Ensdorf",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-24",
+   "time": "18:00",
+   "flags": "",
+   "home": "TTF Besseringen II",
+   "guest": "TV Mettlach 1885",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-24",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG RB Westsaar III",
+   "guest": "TTC Hülzweiler",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-24",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG Niedtal",
+   "guest": "TTC Berus III",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-24",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Ensdorf",
+   "guest": "TTF Merzig e.V.",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-24",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTG Dillingen",
+   "guest": "TTSV Saarlouis-Fraulautern II",
+   "res": null,
+   "na": false
+  }
+ ]
+}

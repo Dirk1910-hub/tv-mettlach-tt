@@ -1,0 +1,1039 @@
+{
+ "title": "1. Bezirksklasse Gruppe D",
+ "asOf": "30.11.2026 21:10",
+ "table": [
+  {
+   "rank": 1,
+   "name": "TTV Reisbach II",
+   "played": 8,
+   "w": 8,
+   "d": 0,
+   "l": 0,
+   "goals": "72:14",
+   "diff": 58,
+   "pts": "16:0"
+  },
+  {
+   "rank": 2,
+   "name": "DJK Heusweiler III",
+   "played": 8,
+   "w": 7,
+   "d": 1,
+   "l": 0,
+   "goals": "71:29",
+   "diff": 42,
+   "pts": "15:1"
+  },
+  {
+   "rank": 3,
+   "name": "SG Niedtal II",
+   "played": 8,
+   "w": 5,
+   "d": 1,
+   "l": 2,
+   "goals": "58:47",
+   "diff": 11,
+   "pts": "11:5"
+  },
+  {
+   "rank": 4,
+   "name": "TTV Rimlingen-Bachem II",
+   "played": 8,
+   "w": 3,
+   "d": 3,
+   "l": 2,
+   "goals": "56:55",
+   "diff": 1,
+   "pts": "9:7"
+  },
+  {
+   "rank": 5,
+   "name": "TTF Merzig e.V. II",
+   "played": 8,
+   "w": 3,
+   "d": 2,
+   "l": 3,
+   "goals": "55:53",
+   "diff": 2,
+   "pts": "8:8"
+  },
+  {
+   "rank": 6,
+   "name": "TTV Orscholz",
+   "played": 8,
+   "w": 4,
+   "d": 0,
+   "l": 4,
+   "goals": "54:53",
+   "diff": 1,
+   "pts": "8:8"
+  },
+  {
+   "rank": 7,
+   "name": "TTC Saarwellingen",
+   "played": 8,
+   "w": 3,
+   "d": 0,
+   "l": 5,
+   "goals": "49:62",
+   "diff": -13,
+   "pts": "6:10"
+  },
+  {
+   "rank": 8,
+   "name": "TV Walpershofen",
+   "played": 8,
+   "w": 1,
+   "d": 1,
+   "l": 6,
+   "goals": "40:67",
+   "diff": -27,
+   "pts": "3:13"
+  },
+  {
+   "rank": 9,
+   "name": "TV Mettlach 1885 II",
+   "played": 8,
+   "w": 1,
+   "d": 1,
+   "l": 6,
+   "goals": "32:68",
+   "diff": -36,
+   "pts": "3:13"
+  },
+  {
+   "rank": 10,
+   "name": "TTC Ensdorf II",
+   "played": 8,
+   "w": 0,
+   "d": 1,
+   "l": 7,
+   "goals": "32:71",
+   "diff": -39,
+   "pts": "1:15"
+  }
+ ],
+ "rows": [
+  {
+   "date": "2026-09-05",
+   "time": "19:00",
+   "flags": "t/v",
+   "home": "TTV Reisbach II",
+   "guest": "TTV Orscholz",
+   "res": [
+    9,
+    3
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-11",
+   "time": "18:00",
+   "flags": "",
+   "home": "TV Walpershofen",
+   "guest": "TTV Reisbach II",
+   "res": [
+    1,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-12",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Ensdorf II",
+   "guest": "TTV Orscholz",
+   "res": [
+    5,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-12",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTV Rimlingen-Bachem II",
+   "guest": "TTF Merzig e.V. II",
+   "res": [
+    8,
+    8
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-12",
+   "time": "18:30",
+   "flags": "",
+   "home": "DJK Heusweiler III",
+   "guest": "TV Mettlach 1885 II",
+   "res": [
+    9,
+    2
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-12",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG Niedtal II",
+   "guest": "TTC Saarwellingen",
+   "res": [
+    9,
+    4
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-14",
+   "time": "20:00",
+   "flags": "v",
+   "home": "TV Mettlach 1885 II",
+   "guest": "TV Walpershofen",
+   "res": [
+    9,
+    6
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-19",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Saarwellingen",
+   "guest": "TTC Ensdorf II",
+   "res": [
+    9,
+    7
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-19",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG Niedtal II",
+   "guest": "TTV Rimlingen-Bachem II",
+   "res": [
+    9,
+    5
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-19",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTF Merzig e.V. II",
+   "guest": "DJK Heusweiler III",
+   "res": [
+    5,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-26",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTV Rimlingen-Bachem II",
+   "guest": "TTC Saarwellingen",
+   "res": [
+    9,
+    7
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-26",
+   "time": "18:30",
+   "flags": "",
+   "home": "DJK Heusweiler III",
+   "guest": "TTV Orscholz",
+   "res": [
+    9,
+    5
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-26",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Ensdorf II",
+   "guest": "SG Niedtal II",
+   "res": [
+    4,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-09-26",
+   "time": "19:00",
+   "flags": "",
+   "home": "TTV Reisbach II",
+   "guest": "TV Mettlach 1885 II",
+   "res": [
+    9,
+    1
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-10-08",
+   "time": "19:30",
+   "flags": "t/v",
+   "home": "TTF Merzig e.V. II",
+   "guest": "TV Walpershofen",
+   "res": [
+    9,
+    4
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-10-24",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Saarwellingen",
+   "guest": "DJK Heusweiler III",
+   "res": [
+    7,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-10-24",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTV Orscholz",
+   "guest": "TV Walpershofen",
+   "res": [
+    9,
+    6
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-10-24",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTF Merzig e.V. II",
+   "guest": "TTV Reisbach II",
+   "res": [
+    4,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-10-24",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG Niedtal II",
+   "guest": "TV Mettlach 1885 II",
+   "res": [
+    9,
+    2
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-10-24",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Ensdorf II",
+   "guest": "TTV Rimlingen-Bachem II",
+   "res": [
+    2,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-10-31",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Saarwellingen",
+   "guest": "TTV Orscholz",
+   "res": [
+    9,
+    6
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-07",
+   "time": "18:30",
+   "flags": "t/h",
+   "home": "SG Niedtal II",
+   "guest": "TV Walpershofen",
+   "res": [
+    9,
+    6
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-07",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTV Rimlingen-Bachem II",
+   "guest": "TTV Orscholz",
+   "res": [
+    9,
+    4
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-07",
+   "time": "18:30",
+   "flags": "",
+   "home": "DJK Heusweiler III",
+   "guest": "TTC Ensdorf II",
+   "res": [
+    9,
+    0
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-07",
+   "time": "19:00",
+   "flags": "",
+   "home": "TTV Reisbach II",
+   "guest": "TTC Saarwellingen",
+   "res": [
+    9,
+    1
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-07",
+   "time": "19:30",
+   "flags": "",
+   "home": "TV Mettlach 1885 II",
+   "guest": "TTF Merzig e.V. II",
+   "res": [
+    3,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-14",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Saarwellingen",
+   "guest": "TV Mettlach 1885 II",
+   "res": [
+    9,
+    4
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-14",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Ensdorf II",
+   "guest": "TV Walpershofen",
+   "res": [
+    5,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-14",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTV Orscholz",
+   "guest": "TTF Merzig e.V. II",
+   "res": [
+    9,
+    3
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-14",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG Niedtal II",
+   "guest": "TTV Reisbach II",
+   "res": [
+    3,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-14",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTV Rimlingen-Bachem II",
+   "guest": "DJK Heusweiler III",
+   "res": [
+    8,
+    8
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-21",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTF Merzig e.V. II",
+   "guest": "TTC Saarwellingen",
+   "res": [
+    9,
+    3
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-21",
+   "time": "18:30",
+   "flags": "",
+   "home": "TV Walpershofen",
+   "guest": "TTV Rimlingen-Bachem II",
+   "res": [
+    8,
+    8
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-21",
+   "time": "18:30",
+   "flags": "",
+   "home": "DJK Heusweiler III",
+   "guest": "SG Niedtal II",
+   "res": [
+    9,
+    2
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-21",
+   "time": "19:00",
+   "flags": "",
+   "home": "TTV Reisbach II",
+   "guest": "TTC Ensdorf II",
+   "res": [
+    9,
+    1
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-21",
+   "time": "19:30",
+   "flags": "",
+   "home": "TV Mettlach 1885 II",
+   "guest": "TTV Orscholz",
+   "res": [
+    3,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-28",
+   "time": "18:30",
+   "flags": "",
+   "home": "DJK Heusweiler III",
+   "guest": "TV Walpershofen",
+   "res": [
+    9,
+    0
+   ],
+   "na": true
+  },
+  {
+   "date": "2026-11-28",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG Niedtal II",
+   "guest": "TTF Merzig e.V. II",
+   "res": [
+    8,
+    8
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-28",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Ensdorf II",
+   "guest": "TV Mettlach 1885 II",
+   "res": [
+    8,
+    8
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-11-28",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTV Rimlingen-Bachem II",
+   "guest": "TTV Reisbach II",
+   "res": [
+    0,
+    9
+   ],
+   "na": false
+  },
+  {
+   "date": "2026-12-04",
+   "time": "19:00",
+   "flags": "v",
+   "home": "TTV Reisbach II",
+   "guest": "DJK Heusweiler III",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2026-12-05",
+   "time": "18:30",
+   "flags": "",
+   "home": "TV Walpershofen",
+   "guest": "TTC Saarwellingen",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2026-12-05",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTV Orscholz",
+   "guest": "SG Niedtal II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2026-12-05",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTF Merzig e.V. II",
+   "guest": "TTC Ensdorf II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2026-12-05",
+   "time": "19:30",
+   "flags": "",
+   "home": "TV Mettlach 1885 II",
+   "guest": "TTV Rimlingen-Bachem II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-23",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTV Orscholz",
+   "guest": "TTC Ensdorf II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-23",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTF Merzig e.V. II",
+   "guest": "TTV Rimlingen-Bachem II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-23",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Saarwellingen",
+   "guest": "SG Niedtal II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-23",
+   "time": "19:00",
+   "flags": "",
+   "home": "TTV Reisbach II",
+   "guest": "TV Walpershofen",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-23",
+   "time": "19:30",
+   "flags": "",
+   "home": "TV Mettlach 1885 II",
+   "guest": "DJK Heusweiler III",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-30",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Ensdorf II",
+   "guest": "TTC Saarwellingen",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-30",
+   "time": "18:30",
+   "flags": "",
+   "home": "TV Walpershofen",
+   "guest": "TV Mettlach 1885 II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-30",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTV Rimlingen-Bachem II",
+   "guest": "SG Niedtal II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-30",
+   "time": "18:30",
+   "flags": "",
+   "home": "DJK Heusweiler III",
+   "guest": "TTF Merzig e.V. II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-01-30",
+   "time": "19:00",
+   "flags": "t",
+   "home": "TTV Orscholz",
+   "guest": "TTV Reisbach II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-20",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Saarwellingen",
+   "guest": "TTV Rimlingen-Bachem II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-20",
+   "time": "18:30",
+   "flags": "t",
+   "home": "TV Walpershofen",
+   "guest": "TTF Merzig e.V. II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-20",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTV Orscholz",
+   "guest": "DJK Heusweiler III",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-20",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG Niedtal II",
+   "guest": "TTC Ensdorf II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-20",
+   "time": "19:30",
+   "flags": "",
+   "home": "TV Mettlach 1885 II",
+   "guest": "TTV Reisbach II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-27",
+   "time": "18:30",
+   "flags": "",
+   "home": "DJK Heusweiler III",
+   "guest": "TTC Saarwellingen",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-27",
+   "time": "18:30",
+   "flags": "",
+   "home": "TV Walpershofen",
+   "guest": "TTV Orscholz",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-27",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTV Rimlingen-Bachem II",
+   "guest": "TTC Ensdorf II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-27",
+   "time": "19:00",
+   "flags": "",
+   "home": "TTV Reisbach II",
+   "guest": "TTF Merzig e.V. II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-02-27",
+   "time": "19:30",
+   "flags": "",
+   "home": "TV Mettlach 1885 II",
+   "guest": "SG Niedtal II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-06",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Saarwellingen",
+   "guest": "TTV Reisbach II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-06",
+   "time": "18:30",
+   "flags": "t",
+   "home": "TV Walpershofen",
+   "guest": "SG Niedtal II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-06",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTV Orscholz",
+   "guest": "TTV Rimlingen-Bachem II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-06",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTF Merzig e.V. II",
+   "guest": "TV Mettlach 1885 II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-06",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Ensdorf II",
+   "guest": "DJK Heusweiler III",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-06",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTF Merzig e.V. II",
+   "guest": "TTV Orscholz",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-06",
+   "time": "18:30",
+   "flags": "",
+   "home": "DJK Heusweiler III",
+   "guest": "TTV Rimlingen-Bachem II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-06",
+   "time": "19:00",
+   "flags": "",
+   "home": "TTV Reisbach II",
+   "guest": "SG Niedtal II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-06",
+   "time": "19:30",
+   "flags": "",
+   "home": "TV Mettlach 1885 II",
+   "guest": "TTC Saarwellingen",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-20",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Saarwellingen",
+   "guest": "TTF Merzig e.V. II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-20",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTV Rimlingen-Bachem II",
+   "guest": "TV Walpershofen",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-20",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTV Orscholz",
+   "guest": "TV Mettlach 1885 II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-20",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG Niedtal II",
+   "guest": "DJK Heusweiler III",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-03-20",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Ensdorf II",
+   "guest": "TTV Reisbach II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-17",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTV Orscholz",
+   "guest": "TTC Saarwellingen",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-17",
+   "time": "18:30",
+   "flags": "",
+   "home": "TV Walpershofen",
+   "guest": "DJK Heusweiler III",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-17",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTF Merzig e.V. II",
+   "guest": "SG Niedtal II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-17",
+   "time": "19:00",
+   "flags": "",
+   "home": "TTV Reisbach II",
+   "guest": "TTV Rimlingen-Bachem II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-17",
+   "time": "19:30",
+   "flags": "",
+   "home": "TV Mettlach 1885 II",
+   "guest": "TTC Ensdorf II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-24",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Saarwellingen",
+   "guest": "TV Walpershofen",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-24",
+   "time": "18:30",
+   "flags": "",
+   "home": "SG Niedtal II",
+   "guest": "TTV Orscholz",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-24",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTC Ensdorf II",
+   "guest": "TTF Merzig e.V. II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-24",
+   "time": "18:30",
+   "flags": "",
+   "home": "TTV Rimlingen-Bachem II",
+   "guest": "TV Mettlach 1885 II",
+   "res": null,
+   "na": false
+  },
+  {
+   "date": "2027-04-24",
+   "time": "18:30",
+   "flags": "",
+   "home": "DJK Heusweiler III",
+   "guest": "TTV Reisbach II",
+   "res": null,
+   "na": false
+  }
+ ]
+}
