@@ -54,6 +54,14 @@ data = json.dumps(teams, ensure_ascii=False).replace("<", "\\u003c")
 t = open(os.environ.get("TEMPLATE", "template.html"), encoding="utf-8").read()
 assert "/*TEAMS*/[]" in t
 bil = json.dumps(json.load(open("bilanz.json", encoding="utf-8")), ensure_ascii=False).replace("<", "\\u003c")
-open(OUT, "w", encoding="utf-8").write(t.replace("/*TEAMS*/[]", data).replace("/*BILANZ*/[]", bil))
+page = t.replace("/*TEAMS*/[]", data).replace("/*BILANZ*/[]", bil)
+if os.environ.get("STANDALONE"):
+    k = page.index("</style>") + len("</style>")
+    page = ('<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+            '<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
+            'body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>\n'
+            + page[:k] + '\n</head>\n<body>\n' + page[k:] + '\n</body>\n</html>\n')
+open(OUT, "w", encoding="utf-8").write(page)
 s = re.search(r"<script>(.*)</script>", open(OUT, encoding="utf-8").read(), re.S).group(1)
 open("check.js", "w", encoding="utf-8").write(s)
