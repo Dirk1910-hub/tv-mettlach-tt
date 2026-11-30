@@ -1,0 +1,155 @@
+import re
+s = open("template.html", encoding="utf-8").read()
+
+def cut(start, end, new):
+    global s
+    i = s.index(start); j = s.index(end, i)
+    s = s[:i] + new + s[j:]
+
+API = r'''
+/* ---------- Server (Cloudflare) ---------- */
+async function api(path, body) {
+  try {
+    const res = await fetch('/api/' + path, body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await res.json();
+    return j;
+  } catch (e) { return { ok: false, error: 'net', message: 'Keine Verbindung. Versuche es gleich noch einmal.' }; }
+}
+function saveCred(id, pin) { try { if (id) { localStorage.setItem('mettlach-player', id); localStorage.setItem('mettlach-pin', pin); } else { localStorage.removeItem('mettlach-player'); localStorage.removeItem('mettlach-pin'); } } catch (e) { /* ignorieren */ } }
+function loadPin() { try { return localStorage.getItem('mettlach-pin') || ''; } catch (e) { return ''; } }
+let lastData = '';
+function applyData(j) {
+  const txt = JSON.stringify([j.players, j.responses, j.notes]);
+  if (txt === lastData) return false;
+  lastData = txt;
+  state.players = j.players; state.responses = j.responses; state.notes = j.notes;
+  if (state.meId && !state.players[state.meId]) { state.meId = null; state.mePin = ''; saveCred(null); }
+  return true;
+}
+async function refresh(force) {
+  if (state.busy && !force) return;
+  const j = await api('data');
+  if (!j.ok) { if (!state.loaded) setStatus('Die Zu- und Absagen konnten nicht geladen werden.'); return; }
+  state.loaded = true; setStatus('');
+  if (applyData(j) || force) render();
+}
+'''
+
+cut("async function login(", "function logout()", r'''async function login(id, pin) {
+  if (!state.players[id]) { state.error = 'Bitte wähle deinen Namen aus.'; return render(); }
+  if (!/^\d{4}$/.test(pin)) { state.error = 'Die PIN besteht aus 4 Ziffern.'; return render(); }
+  state.busy = true; render();
+  const j = await api('login', { id, pin });
+  state.busy = false;
+  if (!j.ok) { state.error = j.message; return render(); }
+  state.meId = id; state.mePin = pin; state.error = ''; saveCred(id, pin); render();
+}
+async function register(name, pin) {
+  name = name.trim().replace(/\s+/g, ' ');
+  if (name.length < 2) { state.error = 'Bitte gib deinen Namen ein.'; return render(); }
+  if (!/^\d{4}$/.test(pin)) { state.error = 'Die PIN besteht aus 4 Ziffern.'; return render(); }
+  state.busy = true; render();
+  const j = await api('register', { name, pin });
+  if (!j.ok) { state.busy = false; state.error = j.message; return render(); }
+  state.meId = j.id; state.mePin = pin; state.mode = 'login'; state.error = ''; saveCred(j.id, pin);
+  state.busy = false; await refresh(true);
+}
+''')
+s = s.replace("function logout() { state.meId = null; saveMe(null);", "function logout() { state.meId = null; state.mePin = ''; saveCred(null);", 1)
+
+cut("async function answer(", "/* ---------- Spiele ---------- */", r'''async function answer(gameId, status) {
+  if (state.busy || !state.meId) return;
+  setStatus('');
+  const current = state.responses[gameId + '__' + state.meId];
+  state.busy = true; render();
+  const j = await api('answer', { id: state.meId, pin: state.mePin, gameId, status: current && current.status === status ? null : status });
+  if (!j.ok) setStatus(j.message);
+  state.busy = false; await refresh(true);
+}
+
+''')
+
+cut("async function postNote(", "function notesBlock(", r'''async function postNote(gameId, text) {
+  text = text.trim().slice(0, 200);
+  if (!text || !state.meId || state.busy) return;
+  setStatus('');
+  state.busy = true; state.openNotes.add(gameId); render();
+  const j = await api('note', { id: state.meId, pin: state.mePin, gameId, text });
+  if (j.ok) delete state.drafts[gameId]; else setStatus(j.message);
+  state.busy = false; await refresh(true);
+}
+async function deleteNote(id) {
+  if (state.busy) return;
+  setStatus('');
+  state.busy = true; render();
+  const j = await api('note-delete', { id: state.meId, pin: state.mePin, noteId: id });
+  if (!j.ok) setStatus(j.message);
+  state.busy = false; await refresh(true);
+}
+''')
+
+cut("async function adminSetPin(", "function renderAdmin()", r'''function adminPw() { try { return sessionStorage.getItem('mettlach-admin') || ''; } catch (e) { return ''; } }
+async function adminLogin(pw) {
+  state.adminMsg = '';
+  state.busy = true; render();
+  const j = await api('admin', { password: pw, op: 'check' });
+  state.busy = false;
+  if (!j.ok) { state.adminMsg = j.message; return render(); }
+  try { sessionStorage.setItem('mettlach-admin', pw); } catch (e) { /* ignorieren */ }
+  state.admin = true; state.adminOpen = true; render();
+}
+function adminLogout() { try { sessionStorage.removeItem('mettlach-admin'); } catch (e) { /* ignorieren */ } state.admin = false; state.adminOpen = false; state.adminMsg = ''; render(); }
+async function adminSetPin(id, pin) {
+  if (state.busy) return;
+  state.adminMsg = '';
+  if (!/^\d{4}$/.test(pin)) { state.adminMsg = 'Die neue PIN besteht aus 4 Ziffern.'; return render(); }
+  state.busy = true; render();
+  const j = await api('admin', { password: adminPw(), op: 'setpin', id, pin });
+  if (j.ok) { delete state.drafts['pin_' + id]; state.adminMsg = 'Neue PIN für ' + state.players[id].name + ' ist gespeichert.'; } else state.adminMsg = j.message;
+  state.busy = false; render();
+}
+async function adminRemove(id) {
+  if (state.busy) return;
+  const name = state.players[id] ? state.players[id].name : id;
+  state.adminMsg = '';
+  state.busy = true; render();
+  const j = await api('admin', { password: adminPw(), op: 'remove', id });
+  if (j.ok) { state.confirmDel = null; state.adminMsg = name + ' wurde entfernt.'; } else state.adminMsg = j.message;
+  state.busy = false; await refresh(true);
+}
+''')
+s = s.replace("  if (!state.db || !state.admin) return;", r'''  if (!state.db) return;
+  if (!state.admin) {
+    const pw = h('input', { class: 'field', id: 'adminpw', type: 'password', autocomplete: 'off', placeholder: 'Admin-Passwort', 'aria-label': 'Admin-Passwort' });
+    const d0 = h('details', { class: 'card admin', ontoggle: (e) => { state.adminOpen = e.target.open; } }, h('summary', null, 'Verwaltung'),
+      h('form', { class: 'row', onsubmit: (e) => { e.preventDefault(); adminLogin(pw.value); } }, pw, h('button', { class: 'btn primary', type: 'submit', disabled: state.busy }, 'Öffnen')),
+      state.adminMsg ? h('p', { class: 'msg' }, state.adminMsg) : null);
+    if (state.adminOpen) d0.setAttribute('open', '');
+    box.append(d0);
+    return;
+  }''', 1)
+s = s.replace("h('summary', null, 'Verwaltung (nur für dich) · '", "h('summary', null, 'Verwaltung · '", 1)
+s = s.replace("  box.append(d);\n}\n\nfunction setStatus(", "  d.append(h('button', { class: 'btn link', type: 'button', onclick: adminLogout }, 'Verwaltung schließen'));\n  box.append(d);\n}\n\nfunction setStatus(", 1)
+
+i = s.index("/* ---------- Start ---------- */")
+s = s[:i] + API + r'''
+/* ---------- Start ---------- */
+function boot() {
+  const clubEl = $('club');
+  clubEl.setAttribute('role', 'button'); clubEl.setAttribute('tabindex', '0'); clubEl.setAttribute('title', 'Zurück zum Start');
+  clubEl.addEventListener('click', goHome);
+  clubEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goHome(); } });
+  loadTeam();
+  state.db = true; state.canWrite = true;
+  state.meId = loadMe(); state.mePin = loadPin();
+  render();
+  setStatus('Zu- und Absagen werden geladen …');
+  refresh(true);
+  setInterval(() => { if (!document.hidden) refresh(false); }, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(false); });
+}
+boot();
+</script>'''  + s[s.index("</script>", i) + len("</script>"):]
+s = s.replace("admin: false, adminOpen", "mePin: '', admin: false, adminOpen", 1)
+s = s.replace("Die PIN schützt vor Versehen, nicht vor Absicht.", "Die PIN schützt vor Versehen. Nach 10 falschen Versuchen gibt es eine kurze Sperre.", 1)
+open("template-cf.html", "w", encoding="utf-8").write(s)

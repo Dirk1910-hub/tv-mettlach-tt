@@ -1,0 +1,144 @@
+// Server für die Mannschaftsseite (Cloudflare Pages Functions + D1-Datenbank "DB").
+// Die PIN wird nie an die Seite zurückgegeben. Gespeichert wird nur ein gesalzener Hash.
+
+const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
+const out = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: JSON_HEADERS });
+const fail = (error, message, status = 400) => out({ ok: false, error, message }, status);
+
+const MAX_PLAYERS = 80;
+const MAX_TRIES = 10;
+const LOCK_MS = 10 * 60 * 1000;
+
+function slug(name) {
+  return name.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+async function sha(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+const newSalt = () => Array.from(crypto.getRandomValues(new Uint8Array(8))).map((x) => x.toString(16).padStart(2, '0')).join('');
+const isPin = (p) => typeof p === 'string' && /^\d{4}$/.test(p);
+const isStr = (s, max) => typeof s === 'string' && s.length > 0 && s.length <= max;
+
+// Zu viele falsche Versuche sperren kurz (gegen Durchprobieren).
+async function locked(env, key) {
+  const r = await env.DB.prepare('SELECT n, since FROM attempts WHERE k = ?').bind(key).first();
+  if (!r) return false;
+  if (Date.now() - r.since > LOCK_MS) { await env.DB.prepare('DELETE FROM attempts WHERE k = ?').bind(key).run(); return false; }
+  return r.n >= MAX_TRIES;
+}
+async function bad(env, key) {
+  const r = await env.DB.prepare('SELECT n, since FROM attempts WHERE k = ?').bind(key).first();
+  if (!r || Date.now() - r.since > LOCK_MS) await env.DB.prepare('INSERT OR REPLACE INTO attempts (k, n, since) VALUES (?, 1, ?)').bind(key, Date.now()).run();
+  else await env.DB.prepare('UPDATE attempts SET n = n + 1 WHERE k = ?').bind(key).run();
+}
+const good = (env, key) => env.DB.prepare('DELETE FROM attempts WHERE k = ?').bind(key).run();
+
+// Prüft Name + PIN. Gibt den Spieler zurück oder eine fertige Fehlerantwort.
+async function checkPlayer(env, id, pin) {
+  if (!isStr(id, 60) || !isPin(pin)) return { err: fail('input', 'Bitte Name und PIN (4 Ziffern) angeben.') };
+  const key = 'p:' + id;
+  if (await locked(env, key)) return { err: fail('locked', 'Zu viele falsche Versuche. Bitte warte 10 Minuten.', 429) };
+  const p = await env.DB.prepare('SELECT id, name, salt, pin FROM players WHERE id = ?').bind(id).first();
+  if (!p) return { err: fail('unknown', 'Diesen Namen gibt es nicht (mehr). Bitte neu anlegen.', 404) };
+  if ((await sha(p.salt + ':' + pin)) !== p.pin) { await bad(env, key); return { err: fail('pin', 'Die PIN stimmt nicht.', 401) }; }
+  await good(env, key);
+  return { p };
+}
+async function checkAdmin(env, password) {
+  if (!env.ADMIN_PASSWORD) return fail('noadmin', 'Es ist noch kein Admin-Passwort eingerichtet.', 500);
+  if (typeof password !== 'string' || !password) return fail('pin', 'Bitte das Admin-Passwort eingeben.', 401);
+  if (await locked(env, 'admin')) return fail('locked', 'Zu viele falsche Versuche. Bitte warte 10 Minuten.', 429);
+  if ((await sha('admin:' + password)) !== (await sha('admin:' + env.ADMIN_PASSWORD))) { await bad(env, 'admin'); return fail('pin', 'Das Passwort stimmt nicht.', 401); }
+  await good(env, 'admin');
+  return null;
+}
+
+async function readAll(env) {
+  const [pl, re, no] = await env.DB.batch([
+    env.DB.prepare('SELECT id, name FROM players'),
+    env.DB.prepare('SELECT game_id, pid, name, status, at FROM responses'),
+    env.DB.prepare('SELECT id, game_id, pid, name, text, at FROM notes ORDER BY at'),
+  ]);
+  const players = {}; pl.results.forEach((r) => { players[r.id] = { name: r.name }; });
+  const responses = {}; re.results.forEach((r) => { responses[r.game_id + '__' + r.pid] = { gameId: r.game_id, pid: r.pid, name: r.name, status: r.status, at: r.at }; });
+  const notes = {}; no.results.forEach((r) => { notes[r.id] = { gameId: r.game_id, pid: r.pid, name: r.name, text: r.text, at: r.at }; });
+  return { ok: true, players, responses, notes };
+}
+
+export async function onRequest({ request, env, params }) {
+  const route = [].concat(params.route || []).join('/');
+  try {
+    if (request.method === 'GET' && route === 'data') return out(await readAll(env));
+    if (request.method !== 'POST') return fail('method', 'Nicht erlaubt.', 405);
+    let b;
+    try { b = await request.json(); } catch (e) { return fail('input', 'Ungültige Anfrage.'); }
+    if (!b || typeof b !== 'object') return fail('input', 'Ungültige Anfrage.');
+
+    if (route === 'register') {
+      const name = typeof b.name === 'string' ? b.name.trim().replace(/\s+/g, ' ') : '';
+      const id = slug(name);
+      if (name.length < 2 || name.length > 40 || !id) return fail('input', 'Bitte gib deinen Namen ein.');
+      if (!isPin(b.pin)) return fail('input', 'Die PIN besteht aus 4 Ziffern.');
+      const n = await env.DB.prepare('SELECT COUNT(*) AS c FROM players').first();
+      if (n.c >= MAX_PLAYERS) return fail('full', 'Es sind schon zu viele Namen angelegt. Bitte beim Admin melden.');
+      if (await env.DB.prepare('SELECT 1 FROM players WHERE id = ?').bind(id).first()) return fail('exists', 'Diesen Namen gibt es schon. Melde dich damit an.', 409);
+      const salt = newSalt();
+      await env.DB.prepare('INSERT INTO players (id, name, salt, pin, created) VALUES (?, ?, ?, ?, ?)').bind(id, name, salt, await sha(salt + ':' + b.pin), Date.now()).run();
+      return out({ ok: true, id, name });
+    }
+    if (route === 'login') {
+      const r = await checkPlayer(env, b.id, b.pin);
+      return r.err || out({ ok: true, id: r.p.id, name: r.p.name });
+    }
+    if (route === 'answer') {
+      const r = await checkPlayer(env, b.id, b.pin);
+      if (r.err) return r.err;
+      if (!isStr(b.gameId, 200)) return fail('input', 'Ungültiges Spiel.');
+      if (b.status === null) await env.DB.prepare('DELETE FROM responses WHERE game_id = ? AND pid = ?').bind(b.gameId, r.p.id).run();
+      else if (b.status === 'yes' || b.status === 'no') await env.DB.prepare('INSERT OR REPLACE INTO responses (game_id, pid, name, status, at) VALUES (?, ?, ?, ?, ?)').bind(b.gameId, r.p.id, r.p.name, b.status, Date.now()).run();
+      else return fail('input', 'Ungültige Antwort.');
+      return out({ ok: true });
+    }
+    if (route === 'note') {
+      const r = await checkPlayer(env, b.id, b.pin);
+      if (r.err) return r.err;
+      const text = typeof b.text === 'string' ? b.text.trim().slice(0, 200) : '';
+      if (!isStr(b.gameId, 200) || !text) return fail('input', 'Bitte eine Mitteilung schreiben.');
+      await env.DB.prepare('INSERT INTO notes (id, game_id, pid, name, text, at) VALUES (?, ?, ?, ?, ?, ?)').bind(crypto.randomUUID(), b.gameId, r.p.id, r.p.name, text, Date.now()).run();
+      return out({ ok: true });
+    }
+    if (route === 'note-delete') {
+      const r = await checkPlayer(env, b.id, b.pin);
+      if (r.err) return r.err;
+      if (!isStr(b.noteId, 80)) return fail('input', 'Ungültige Mitteilung.');
+      await env.DB.prepare('DELETE FROM notes WHERE id = ? AND pid = ?').bind(b.noteId, r.p.id).run();
+      return out({ ok: true });
+    }
+    if (route === 'admin') {
+      const bad401 = await checkAdmin(env, b.password);
+      if (bad401) return bad401;
+      if (b.op === 'check') return out({ ok: true });
+      if (!isStr(b.id, 60)) return fail('input', 'Ungültiger Name.');
+      if (b.op === 'setpin') {
+        if (!isPin(b.pin)) return fail('input', 'Die neue PIN besteht aus 4 Ziffern.');
+        const salt = newSalt();
+        const res = await env.DB.prepare('UPDATE players SET salt = ?, pin = ? WHERE id = ?').bind(salt, await sha(salt + ':' + b.pin), b.id).run();
+        await env.DB.prepare('DELETE FROM attempts WHERE k = ?').bind('p:' + b.id).run();
+        return res.meta && res.meta.changes === 0 ? fail('unknown', 'Diesen Namen gibt es nicht.', 404) : out({ ok: true });
+      }
+      if (b.op === 'remove') {
+        await env.DB.batch([
+          env.DB.prepare('DELETE FROM responses WHERE pid = ?').bind(b.id),
+          env.DB.prepare('DELETE FROM players WHERE id = ?').bind(b.id),
+        ]);
+        return out({ ok: true });
+      }
+      return fail('input', 'Unbekannte Aktion.');
+    }
+    return fail('notfound', 'Unbekannt.', 404);
+  } catch (e) {
+    return fail('server', 'Auf dem Server ist ein Fehler passiert. Versuche es gleich noch einmal.', 500);
+  }
+}

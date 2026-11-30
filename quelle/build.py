@@ -1,4 +1,4 @@
-import json, re, sys
+import json, re, sys, os
 
 def parse(path):
     raw = open(path, encoding="utf-8").read().replace("\r\n", "\n")
@@ -26,6 +26,7 @@ def parse(path):
     league = re.search(r"\(([^)]*)\)\s*$", re.sub(r"\s+", " ", text.split("SUMMARY:", 1)[1].split("\n", 1)[0])).group(1)
     return club, league, games
 
+OUT = os.environ.get("OUT", "/home/claude/mettlach-spielplan.html")
 teams = []
 for label, path, lpath in zip(sys.argv[1::3], sys.argv[2::3], sys.argv[3::3]):
     club, league, games = parse(path)
@@ -50,9 +51,9 @@ for label, path, lpath in zip(sys.argv[1::3], sys.argv[2::3], sys.argv[3::3]):
     print(label, club, len(games), "Spiele")
 
 data = json.dumps(teams, ensure_ascii=False).replace("<", "\\u003c")
-t = open("template.html", encoding="utf-8").read()
+t = open(os.environ.get("TEMPLATE", "template.html"), encoding="utf-8").read()
 assert "/*TEAMS*/[]" in t
 bil = json.dumps(json.load(open("bilanz.json", encoding="utf-8")), ensure_ascii=False).replace("<", "\\u003c")
-open("/home/claude/mettlach-spielplan.html", "w", encoding="utf-8").write(t.replace("/*TEAMS*/[]", data).replace("/*BILANZ*/[]", bil))
-s = re.search(r"<script>(.*)</script>", open("/home/claude/mettlach-spielplan.html", encoding="utf-8").read(), re.S).group(1)
+open(OUT, "w", encoding="utf-8").write(t.replace("/*TEAMS*/[]", data).replace("/*BILANZ*/[]", bil))
+s = re.search(r"<script>(.*)</script>", open(OUT, encoding="utf-8").read(), re.S).group(1)
 open("check.js", "w", encoding="utf-8").write(s)
