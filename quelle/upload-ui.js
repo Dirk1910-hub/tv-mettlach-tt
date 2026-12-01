@@ -34,7 +34,7 @@ async function loadLeague() {
   updateFooter();
   if (changed) render();
 }
-async function loadAll() { await loadSchedule(); await loadLeague(); }
+async function loadAll() { await loadSchedule(); await loadLeague(); if (typeof loadWalnut === 'function') await loadWalnut(); }
 
 state.up = { items: [], busy: false, msg: '' };
 async function onPdfFiles(files) {

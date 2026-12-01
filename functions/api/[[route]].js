@@ -293,6 +293,11 @@ export async function onRequest({ request, env, params }) {
     if (request.method === 'GET' && route === 'data') return out(await readAll(env));
     if (request.method === 'GET' && route === 'schedule') return out(await readSchedule(env));
     if (request.method === 'GET' && route === 'league') return out(await readLeague(env));
+    if (request.method === 'GET' && route === 'walnut') {
+      const row = await env.DB.prepare("SELECT val, at FROM sync WHERE k = 'walnut'").first();
+      let w = null; try { w = row ? JSON.parse(row.val) : null; } catch (e) { /* ignorieren */ }
+      return out({ ok: true, walnut: w, at: row ? row.at : 0 });
+    }
     if (route === 'unsub' && request.method === 'GET') {
       const tk = new URL(request.url).searchParams.get('t') || '';
       const res = tk.length === 32 ? await env.DB.prepare('UPDATE contacts SET remind = 0 WHERE token = ?').bind(tk).run() : null;
@@ -410,6 +415,25 @@ export async function onRequest({ request, env, params }) {
         return out({ ok: true, contacts: cs.results.map((c) => ({ pid: c.pid, name: c.name, teams: c.teams, email: c.email, remind: !!c.remind })), mailReady: !!(env.BREVO_KEY && env.MAIL_FROM), cronReady: !!env.REMIND_KEY });
       }
       if (b.op === 'remind') return out(await runRemind(env, new URL(request.url).origin, { send: b.send === true, force: true }));
+      if (b.op === 'saveWalnut') {
+        let val;
+        if (b.kind === 'image') {
+          if (typeof b.data !== 'string' || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.data)) return fail('input', 'Das Bild ist ungültig.');
+          if (b.data.length > 900000) return fail('input', 'Das Bild ist zu groß.');
+          val = { kind: 'image', data: b.data };
+        } else if (b.kind === 'video') {
+          let u = null; try { u = new URL(String(b.url || '')); } catch (e) { /* ungültig */ }
+          if (!u || u.protocol !== 'https:' || String(b.url).length > 300) return fail('input', 'Der Video-Link muss mit https:// beginnen.');
+          val = { kind: 'video', url: u.href };
+        } else return fail('input', 'Unbekannte Art.');
+        if (typeof b.caption === 'string' && b.caption.trim()) val.caption = b.caption.trim().slice(0, 100);
+        await env.DB.prepare("INSERT OR REPLACE INTO sync (k, val, at, ok_at, err) VALUES ('walnut', ?, ?, ?, NULL)").bind(JSON.stringify(val), Date.now(), Date.now()).run();
+        return out({ ok: true });
+      }
+      if (b.op === 'deleteWalnut') {
+        await env.DB.prepare("DELETE FROM sync WHERE k = 'walnut'").run();
+        return out({ ok: true });
+      }
       if (b.op === 'saveEvent') {
         const c = cleanEvent(b);
         if (c.err) return fail('input', c.err);
