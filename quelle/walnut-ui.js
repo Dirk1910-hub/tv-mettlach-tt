@@ -1,4 +1,4 @@
-/* ---------- Walnuss: Überraschung per Klick ---------- */
+/* ---------- Nussecke: Überraschung per Klick ---------- */
 state.walnut = null; state.wOpen = false; state.wAdmin = { open: false, msg: '', pending: null, link: '', caption: '' };
 async function loadWalnut() {
   const j = await api('walnut');
@@ -19,7 +19,7 @@ function ytId(u) {
 function closeWalnut() { state.wOpen = false; const o = document.getElementById('walnut-overlay'); if (o) o.remove(); const b = document.getElementById('walnut-btn'); if (b) b.focus({ preventScroll: true }); document.removeEventListener('keydown', walnutKey); }
 function walnutKey(e) { if (e.key === 'Escape') closeWalnut(); }
 function walnutContent(w) {
-  if (!w) return h('p', { class: 'wtext' }, 'Knack! Hier kommt bald eine Überraschung. 🌰');
+  if (!w) return h('p', { class: 'wtext' }, 'Du hast die Nussecke gefunden! Hier kommt bald eine Überraschung. 🎉');
   if (w.kind === 'image') return h('img', { class: 'wmedia', src: w.data, alt: w.caption || 'Überraschung' });
   const id = ytId(w.url);
   if (id && /^[\w-]{6,20}$/.test(id)) return h('iframe', { class: 'wmedia wframe', src: 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1', allow: 'autoplay; encrypted-media; picture-in-picture', allowfullscreen: '', title: w.caption || 'Video' });
@@ -64,20 +64,20 @@ async function adminSaveWalnut(body) {
   const a = state.wAdmin; a.msg = ''; state.busy = true; render();
   const j = await api('admin', Object.assign({ password: adminPw(), op: 'saveWalnut', caption: a.caption }, body));
   state.busy = false;
-  if (j.ok) { a.msg = 'Gespeichert. Die Walnuss zeigt jetzt das Neue.'; a.pending = null; a.link = ''; await loadWalnut(); } else a.msg = j.message;
+  if (j.ok) { a.msg = 'Gespeichert. Die Nussecke zeigt jetzt das Neue.'; a.pending = null; a.link = ''; await loadWalnut(); } else a.msg = j.message;
   render();
 }
 async function adminDeleteWalnut() {
   if (state.busy) return;
   state.busy = true; render();
   const j = await api('admin', { password: adminPw(), op: 'deleteWalnut' });
-  state.busy = false; state.wAdmin.msg = j.ok ? 'Entfernt. Die Walnuss zeigt wieder den Standardtext.' : j.message;
+  state.busy = false; state.wAdmin.msg = j.ok ? 'Entfernt. Die Nussecke zeigt wieder den Standardtext.' : j.message;
   if (j.ok) state.walnut = null;
   render();
 }
 function adminWalnutBlock(d) {
   const a = state.wAdmin; const w = state.walnut;
-  const box = h('details', { class: 'upl evadmin', ontoggle: (e) => { a.open = e.target.open; } }, h('summary', null, 'Walnuss (Bild oder Video)'));
+  const box = h('details', { class: 'upl evadmin', ontoggle: (e) => { a.open = e.target.open; } }, h('summary', null, 'Nussecke (Bild oder Video)'));
   if (a.open) box.setAttribute('open', '');
   box.append(h('p', { class: 'note' }, 'Aktuell: ' + (w ? (w.kind === 'image' ? 'ein Bild' : 'ein Video-Link') + (w.caption ? ' – ' + w.caption : '') : 'nichts (Standardtext)')));
   const file = h('input', { type: 'file', id: 'wfile', accept: 'image/*', 'aria-label': 'Bild auswählen', onchange: async (e) => {
