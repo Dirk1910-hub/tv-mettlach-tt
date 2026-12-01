@@ -303,7 +303,8 @@ export async function onRequest({ request, env, params }) {
     if (route === 'remind') {
       const u = new URL(request.url);
       const key = u.searchParams.get('key') || '';
-      if (!env.REMIND_KEY || key.length < 8 || (await sha('remind:' + key)) !== (await sha('remind:' + env.REMIND_KEY))) return fail('key', 'Falscher Schlüssel.', 401);
+      if (!env.REMIND_KEY) return fail('nokey', 'Auf dem Server ist REMIND_KEY noch nicht angekommen (nicht gesetzt oder noch nicht neu bereitgestellt).', 500);
+      if (key.length < 8 || (await sha('remind:' + key)) !== (await sha('remind:' + env.REMIND_KEY))) return fail('key', 'Falscher Schlüssel.', 401);
       return out(await runRemind(env, u.origin, { send: !u.searchParams.get('dry'), only: u.searchParams.get('only') || '', force: !!u.searchParams.get('force') }));
     }
     if (request.method !== 'POST') return fail('method', 'Nicht erlaubt.', 405);
