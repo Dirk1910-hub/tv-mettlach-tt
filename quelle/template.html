@@ -758,6 +758,7 @@ function renderAdmin() {
   if (state.adminOpen) d.setAttribute('open', '');
   d.append(h('button', { class: 'btn', type: 'button', onclick: adminLogout }, 'Als Admin abmelden'));
   if (state.adminMsg) d.append(h('p', { class: 'msg' }, state.adminMsg));
+  (state.sync || []).forEach((t) => d.append(h('p', { class: 'note' }, 'Termine ' + t.club + ': ' + (t.error ? 'Problem – ' + t.error : 'in Ordnung') + (t.okAt ? ' · zuletzt geholt ' + fmtTime(t.okAt) : ''))));
   if (!names.length) d.append(h('p', { class: 'note' }, 'Noch niemand angemeldet.'));
   const ul = h('ul', { class: 'adminlist' });
   names.forEach(([id, p]) => {
@@ -825,6 +826,35 @@ function applyData(j) {
   if (state.meId && !state.players[state.meId]) { state.meId = null; state.mePin = ''; saveCred(null); }
   return true;
 }
+let lastSched = 0;
+function fmtTime(ms) { try { return new Date(ms).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return ''; } }
+function updateFooter() {
+  const f = document.querySelector('footer');
+  if (!f) return;
+  const ok = (state.sync || []).map((t) => t.okAt).filter(Boolean);
+  const bad = (state.sync || []).some((t) => t.error);
+  const base = 'Ergebnisse, Tabellen und Bilanz: Stand 30.11.2026 (von mytischtennis.de, werden von Hand nachgetragen).';
+  if (ok.length) f.textContent = 'Termine werden automatisch von mytischtennis.de geholt, zuletzt am ' + fmtTime(Math.max.apply(null, ok)) + (bad ? ' (beim letzten Versuch gab es ein Problem).' : '.') + ' ' + base;
+  else f.textContent = 'Termine: Stand 30.11.2026 (automatische Aktualisierung gerade nicht möglich). ' + base;
+}
+async function loadSchedule() {
+  lastSched = Date.now();
+  const j = await api('schedule');
+  if (!j.ok) { updateFooter(); return; }
+  state.sync = j.teams;
+  let changed = false;
+  j.teams.forEach((t, i) => {
+    const T = TEAMS[i];
+    if (!T || !t.games || !t.games.length || t.club !== T.club) return;
+    const merged = t.games.map((g) => {
+      const o = T.games.find((x) => x.id === g.id) || T.games.find((x) => x.home === g.home && x.opp === g.opp);
+      return o && o.result ? Object.assign({}, g, { result: o.result }, o.na ? { na: true } : {}) : g;
+    });
+    if (JSON.stringify(merged) !== JSON.stringify(T.games)) { T.games = merged; changed = true; }
+  });
+  updateFooter();
+  if (changed || state.admin) render();
+}
 async function refresh(force) {
   if (state.busy && !force) return;
   const j = await api('data');
@@ -847,8 +877,10 @@ function boot() {
   render();
   setStatus('Zu- und Absagen werden geladen …');
   refresh(true);
+  loadSchedule();
   setInterval(() => { if (!document.hidden) refresh(false); }, 15000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(false); });
+  setInterval(() => { if (!document.hidden) loadSchedule(); }, 30 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(false); if (Date.now() - lastSched > 10 * 60 * 1000) loadSchedule(); } });
 }
 boot();
 </script>

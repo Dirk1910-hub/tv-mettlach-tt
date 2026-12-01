@@ -5,6 +5,79 @@ const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache
 const out = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: JSON_HEADERS });
 const fail = (error, message, status = 400) => out({ ok: false, error, message }, status);
 
+// ---- Automatische Termine von mytischtennis.de (Kalender-Export) ----
+const SCHEDULE_TEAMS = [
+  { key: 't1', id: 3092318, club: 'TV Mettlach 1885' },
+  { key: 't2', id: 3092343, club: 'TV Mettlach 1885 II' },
+];
+const FRESH_MS = 3 * 60 * 60 * 1000;   // Termine höchstens alle 3 Stunden neu holen
+const RETRY_MS = 15 * 60 * 1000;       // nach einem Fehler frühestens nach 15 Minuten wieder versuchen
+
+export function parseIcs(raw) {
+  const text = raw.replace(/\r\n/g, '\n').replace(/\n[ \t]/g, '');
+  const clubM = text.match(/^NAME:Termine von (.+)$/m);
+  if (!clubM) throw new Error('Kein Mannschaftsname im Kalender');
+  const club = clubM[1].trim();
+  const unesc = (s) => s.replace(/\\,/g, ',').replace(/\\n/g, ' ').replace(/\\;/g, ';').trim();
+  const iso = (s) => s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) + 'T' + s.slice(9, 11) + ':' + s.slice(11, 13);
+  const games = [];
+  let league = '';
+  for (const m of text.matchAll(/BEGIN:VEVENT\n([\s\S]*?)\nEND:VEVENT/g)) {
+    const f = {};
+    for (const line of m[1].split('\n')) {
+      const i = line.indexOf(':');
+      if (i > 0) f[line.slice(0, i).split(';')[0]] = line.slice(i + 1);
+    }
+    if (!f.SUMMARY || !f.UID || !f.DTSTART || !f.DTEND) continue;
+    let summ = unesc(f.SUMMARY).replace(/\s+/g, ' ');
+    const lg = summ.match(/\(([^)]*)\)\s*$/);
+    if (lg && !league) league = lg[1];
+    summ = summ.replace(/\s*\([^)]*\)\s*$/, '');
+    const parts = summ.split(' vs ').map((x) => x.trim());
+    if (parts.length !== 2) continue;
+    const home = parts[0] === club;
+    let loc = unesc(f.LOCATION || '').replace(/\s+/g, ' ');
+    const unclear = loc.includes('? unbekannt ?');
+    loc = loc.replace(', ? unbekannt ?', '').replace(', Deutschland', '').replace(' , ', ', ').trim();
+    games.push({ id: f.UID, start: iso(f.DTSTART), end: iso(f.DTEND), home, opp: home ? parts[1] : parts[0], hall: loc, unclear, round: unesc(f.DESCRIPTION || '') });
+  }
+  games.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+  return { club, league, games };
+}
+
+async function syncTeam(env, t) {
+  const now = Date.now();
+  const row = await env.DB.prepare('SELECT val, at, ok_at, err FROM sync WHERE k = ?').bind(t.key).first();
+  const fresh = row && ((row.ok_at && now - row.ok_at < FRESH_MS && !row.err) || (row.err && now - row.at < RETRY_MS));
+  if (!fresh) {
+    let val = row ? row.val : null, okAt = row ? row.ok_at : null, err = null;
+    try {
+      const res = await fetch('https://www.mytischtennis.de/community/exportICSCalendar?teamIds=' + t.id, {
+        headers: { 'user-agent': 'Mozilla/5.0 (compatible; TVMettlachSeite/1.0)', accept: 'text/calendar, text/plain, */*' },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) throw new Error('mytischtennis.de antwortet mit Fehler ' + res.status);
+      const parsed = parseIcs(await res.text());
+      if (parsed.club !== t.club) throw new Error('Falscher Kalender: "' + parsed.club + '" statt "' + t.club + '"');
+      if (!parsed.games.length) throw new Error('Der Kalender enthält keine Spiele');
+      val = JSON.stringify(parsed); okAt = now;
+    } catch (e) { err = String(e && e.message ? e.message : e).slice(0, 200); }
+    await env.DB.prepare('INSERT OR REPLACE INTO sync (k, val, at, ok_at, err) VALUES (?, ?, ?, ?, ?)').bind(t.key, val, now, okAt, err).run();
+    return { t, val, okAt, err };
+  }
+  return { t, val: row.val, okAt: row.ok_at, err: row.err };
+}
+
+async function readSchedule(env) {
+  const out = [];
+  for (const t of SCHEDULE_TEAMS) {
+    const r = await syncTeam(env, t);
+    const p = r.val ? JSON.parse(r.val) : null;
+    out.push({ key: t.key, club: p ? p.club : t.club, league: p ? p.league : '', games: p ? p.games : [], okAt: r.okAt, error: r.err });
+  }
+  return { ok: true, teams: out };
+}
+
 const MAX_PLAYERS = 80;
 const MAX_TRIES = 10;
 const LOCK_MS = 10 * 60 * 1000;
@@ -71,6 +144,7 @@ export async function onRequest({ request, env, params }) {
   const route = [].concat(params.route || []).join('/');
   try {
     if (request.method === 'GET' && route === 'data') return out(await readAll(env));
+    if (request.method === 'GET' && route === 'schedule') return out(await readSchedule(env));
     if (request.method !== 'POST') return fail('method', 'Nicht erlaubt.', 405);
     let b;
     try { b = await request.json(); } catch (e) { return fail('input', 'Ungültige Anfrage.'); }

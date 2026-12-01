@@ -12,3 +12,4 @@ Spielplan, Ergebnisse, Tabellen, Bilanz und Zu-/Absagen für die 1. und 2. Herre
 1. Pages-Projekt aus diesem GitHub-Projekt erstellen (Build-Befehl leer, Ausgabeordner `/`).
 2. D1-Datenbank anlegen, `schema.sql` in der Konsole ausführen.
 3. Im Pages-Projekt: Bindung `DB` auf die Datenbank setzen, Secret `ADMIN_PASSWORD` anlegen.
+4. Termine kommen automatisch aus dem Kalender-Export von mytischtennis.de (Team-IDs stehen in `functions/api/[[route]].js`).
