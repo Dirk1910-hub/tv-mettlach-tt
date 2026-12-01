@@ -173,6 +173,15 @@ button, input, select { font: inherit; color: inherit; }
 .balls .b { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); }
 .balls .b.on { border-color: var(--ball-fill); background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.65) 0 12%, transparent 14%), var(--ball-fill); }
 .balls .plus { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.ticker { overflow: hidden; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 0; font-size: 0.95rem; font-weight: 600; white-space: nowrap; }
+.ticker .track { display: inline-flex; width: max-content; animation: tick var(--dur, 30s) linear infinite; }
+.ticker:hover .track, .ticker:focus-within .track { animation-play-state: paused; }
+.ticker .seg { padding-right: 3em; }
+.ticker .seg b.w { color: var(--yes); }
+.ticker .seg b.l { color: var(--no); }
+.ticker .seg b.d { color: var(--muted); }
+@keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker { white-space: normal; border-radius: 12px; padding: 7px 14px; } .ticker .track { animation: none; width: auto; display: block; } .ticker .seg[aria-hidden] { display: none; } }
 .card.event { border: 2px solid var(--ev); }
 .card.event .body { background: linear-gradient(135deg, color-mix(in srgb, var(--ev) 11%, var(--surface)), var(--surface) 70%); }
 .band.ev { background: var(--ev); color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -341,6 +350,8 @@ details.login[open] { padding-bottom: 14px; }
       <div class="season">Saison 2026/27</div>
     </div>
   </header>
+
+  <div id="ticker" class="ticker" hidden></div>
 
   <section id="account" aria-label="Anmeldung"></section>
   <div class="adminwrap"><section id="admin" aria-label="Verwaltung"></section><button class="walnut" id="walnut-btn" type="button" aria-label="Nussecke antippen für eine Überraschung"><svg viewBox="0 0 48 44" aria-hidden="true"><ellipse cx="25" cy="41" rx="17" ry="2.4" fill="rgba(0,0,0,.2)"/><path d="M6 38L6 6L43 38z" fill="#d9a25a" stroke="#5a3320" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 33.5L9 14L31.5 33.5z" fill="#b9772f"/><g fill="#f3d9a4" stroke="#8d561f" stroke-width=".9"><ellipse cx="12.5" cy="19.5" rx="3" ry="1.7" transform="rotate(-30 12.5 19.5)"/><ellipse cx="13" cy="27" rx="3" ry="1.7" transform="rotate(25 13 27)"/><ellipse cx="19.5" cy="29.5" rx="3" ry="1.7" transform="rotate(-8 19.5 29.5)"/><ellipse cx="18.5" cy="23.5" rx="2.8" ry="1.6" transform="rotate(35 18.5 23.5)"/><ellipse cx="26" cy="31.5" rx="2.4" ry="1.4"/></g><path d="M6 38H43" stroke="#5a3320" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg></button></div>
@@ -810,6 +821,38 @@ function renderGames() {
   }
 }
 
+function tickerItems() {
+  const items = [];
+  TEAMS.forEach((t) => {
+    const done = t.games.filter((g) => g.result).sort((a, b) => b.start.localeCompare(a.start))[0];
+    if (done) items.push({ start: done.start, label: t.label, g: done });
+  });
+  return items.sort((a, b) => a.label.localeCompare(b.label, 'de'));
+}
+function renderTicker() {
+  const box = $('ticker');
+  const items = tickerItems();
+  const key = JSON.stringify(items.map((i) => [i.label, i.g.opp, i.g.home, i.g.result]));
+  if (!items.length) { box.hidden = true; box.dataset.key = ''; return; }
+  box.hidden = false;
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  const seg = (hide) => {
+    const el = h('span', hide ? { class: 'seg', 'aria-hidden': 'true' } : { class: 'seg' }, '🏓 Letzte Ergebnisse: ');
+    items.forEach((i, k) => {
+      const a = i.g.result[0], b = i.g.result[1];
+      const cls = a > b ? 'w' : a < b ? 'l' : 'd';
+      const word = a > b ? 'Sieg' : a < b ? 'Niederlage' : 'Unentschieden';
+      el.append(i.label + (i.g.home ? ' zu Hause gegen ' : ' auswärts bei ') + i.g.opp + ' ', h('b', { class: cls }, a + ':' + b + ' ' + word), k < items.length - 1 ? '  ·  ' : '');
+    });
+    return el;
+  };
+  const len = items.reduce((n, i) => n + i.label.length + i.g.opp.length + 40, 20);
+  box.style.setProperty('--dur', Math.max(18, Math.round(len * 0.2)) + 's');
+  box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Letzte Ergebnisse');
+  box.replaceChildren(h('div', { class: 'track' }, seg(false), seg(true)));
+}
+
 function render() {
   const ae = document.activeElement;
   const keep = ae && ae.id;
@@ -817,6 +860,7 @@ function render() {
   const t = TEAMS[state.team] || TEAMS[0];
   $('wrap').classList.toggle('wide', state.team === -1);
   $('club').textContent = state.team === -1 ? 'TV Mettlach 1885' : t.club;
+  renderTicker();
   renderAccount();
   renderAdmin();
   renderTabs();
