@@ -20,7 +20,7 @@ async function loadProfile() {
   p.loading = true;
   const j = await api('profile-get', { id: state.meId, pin: state.mePin });
   p.loading = false; p.loaded = true;
-  if (j.ok) { p.has = !!j.profile; if (j.profile) { p.teams = j.profile.teams; p.email = j.profile.email; p.remind = j.profile.remind; } else { p.open = true; } }
+  if (j.ok) { p.has = !!j.profile; if (j.profile) { p.saved = j.profile.teams.slice(); p.teams = j.profile.teams; p.email = j.profile.email; p.remind = j.profile.remind; } else { p.open = true; } }
   render();
 }
 async function saveProfile() {
@@ -30,7 +30,7 @@ async function saveProfile() {
   state.busy = true; p.msg = ''; render();
   const j = await api('profile-save', { id: state.meId, pin: state.mePin, teams: p.teams, email: p.email, remind: p.remind });
   state.busy = false;
-  if (j.ok) { p.has = true; p.msg = p.email && p.remind ? 'Gespeichert. Du bekommst montags eine Erinnerung.' : 'Gespeichert.'; } else p.msg = j.message;
+  if (j.ok) { p.has = true; p.saved = p.teams.slice(); p.msg = p.email && p.remind ? 'Gespeichert. Du bekommst montags eine Erinnerung.' : 'Gespeichert.'; } else p.msg = j.message;
   render();
 }
 function profileBlock() {
@@ -83,4 +83,12 @@ function adminRemindBlock(d) {
   if (r.msg) box.append(h('p', { class: 'msg' }, r.msg));
   if (r.preview && r.preview.length) box.append(h('ul', { class: 'uplist' }, r.preview.map((e) => h('li', null, h('b', null, e.name + ' (' + e.email + ')'), h('br'), e.items.join(' | ')))));
   d.append(box);
+}
+
+function myTeamOk(g) {
+  if (g.ev) return true;
+  const p = state.prof;
+  if (!p || p.for !== state.meId || !p.loaded || !p.has) return true;
+  const ti = TEAMS.findIndex((t) => t.games.includes(g));
+  return ti < 0 || (p.saved || p.teams).includes(ti);
 }

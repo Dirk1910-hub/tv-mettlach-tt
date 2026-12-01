@@ -335,6 +335,16 @@ export async function onRequest({ request, env, params }) {
       const r = await checkPlayer(env, b.id, b.pin);
       if (r.err) return r.err;
       if (!isStr(b.gameId, 200)) return fail('input', 'Ungültiges Spiel.');
+      if (b.status !== null && !b.gameId.startsWith('ev:')) {
+        try {
+          const c = await env.DB.prepare('SELECT teams FROM contacts WHERE pid = ?').bind(r.p.id).first();
+          if (c) {
+            const sched = await readSchedule(env);
+            const ti = sched.teams.findIndex((t) => (t.games || []).some((g) => g.id === b.gameId));
+            if (ti >= 0 && !c.teams.includes(String(ti))) return fail('team', 'Du bist nicht für die ' + (ti + 1) + '. Herren eingetragen. Ändere das oben bei "Mannschaft und E-Mail".', 403);
+          }
+        } catch (e) { /* im Zweifel erlauben */ }
+      }
       if (b.status === null) await env.DB.prepare('DELETE FROM responses WHERE game_id = ? AND pid = ?').bind(b.gameId, r.p.id).run();
       else if (b.status === 'yes' || b.status === 'no') await env.DB.prepare('INSERT OR REPLACE INTO responses (game_id, pid, name, status, at) VALUES (?, ?, ?, ?, ?)').bind(b.gameId, r.p.id, r.p.name, b.status, Date.now()).run();
       else return fail('input', 'Ungültige Antwort.');
