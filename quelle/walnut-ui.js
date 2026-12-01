@@ -22,8 +22,8 @@ function walnutContent(w) {
   if (!w) return h('p', { class: 'wtext' }, 'Du hast die Nussecke gefunden! Hier kommt bald eine Überraschung. 🎉');
   if (w.kind === 'image') return h('img', { class: 'wmedia', src: w.data, alt: w.caption || 'Überraschung' });
   const id = ytId(w.url);
-  if (id && /^[\w-]{6,20}$/.test(id)) return h('iframe', { class: 'wmedia wframe', src: 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1', allow: 'autoplay; encrypted-media; picture-in-picture', allowfullscreen: '', title: w.caption || 'Video' });
-  if (/\.(mp4|webm|mov)(\?.*)?$/i.test(w.url)) return h('video', { class: 'wmedia', src: w.url, controls: '', autoplay: '', playsinline: '' });
+  if (id && /^[\w-]{6,20}$/.test(id)) return h('iframe', { class: 'wmedia wframe', src: 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&mute=1&rel=0&playsinline=1', allow: 'autoplay; encrypted-media; picture-in-picture', allowfullscreen: '', title: w.caption || 'Video' });
+  if (/\.(mp4|webm|mov)(\?.*)?$/i.test(w.url)) return h('video', { class: 'wmedia', src: w.url, controls: '', autoplay: '', muted: '', playsinline: '' });
   return h('p', { class: 'wtext' }, h('a', { class: 'btn primary', href: w.url, target: '_blank', rel: 'noopener' }, 'Video öffnen'));
 }
 function openWalnut(e) {
@@ -32,7 +32,7 @@ function openWalnut(e) {
   state.wOpen = true;
   const w = state.walnut;
   const close = h('button', { class: 'btn wclose', type: 'button', 'aria-label': 'Schließen', onclick: closeWalnut }, '✕');
-  const box = h('div', { class: 'wbox', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Überraschung' }, close, walnutContent(w), w && w.caption ? h('p', { class: 'wcap' }, w.caption) : null);
+  const box = h('div', { class: 'wbox', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Überraschung' }, close, walnutContent(w), w && w.caption ? h('p', { class: 'wcap' }, w.caption) : null, w && w.kind === 'video' ? h('p', { class: 'note' }, 'Ton an: im Video den Lautsprecher antippen.') : null);
   box.addEventListener('click', (ev) => ev.stopPropagation());
   const ov = h('div', { class: 'woverlay', id: 'walnut-overlay', onclick: closeWalnut }, box);
   document.body.append(ov);
