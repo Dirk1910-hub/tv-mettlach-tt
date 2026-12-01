@@ -570,6 +570,8 @@ function gameCard(g, isNext, opts) {
   const mine = state.responses[g.id + '__' + state.meId];
   const teamOk = typeof myTeamOk !== 'function' || myTeamOk(g);
   const meOk = state.db && state.canWrite && state.players[state.meId] && teamOk;
+  const dayOf = g.start.slice(0, 10);
+  const clash = !!state.meId && TEAMS.some((t) => t.games.some((o) => o.id !== g.id && o.start.slice(0, 10) === dayOf && (state.responses[o.id + '__' + state.meId] || {}).status === 'yes'));
   const days = daysUntil(date);
   const band = opts.label ? h('div', { class: 'band ' + (g.home ? 'red' : 'black') }, opts.label + ' · ' + (g.home ? 'Heimspiel' : 'Auswärts'))
     : isNext ? h('div', { class: 'band' }, 'Nächstes Spiel · ' + (days === 0 ? 'heute' : days === 1 ? 'morgen' : 'in ' + days + ' Tagen')) : null;
@@ -595,9 +597,10 @@ function gameCard(g, isNext, opts) {
 
   if (meOk) {
     info.append(h('div', { class: 'answer' },
-      h('button', { class: 'btn yes', type: 'button', 'aria-pressed': String(!!mine && mine.status === 'yes'), disabled: state.busy, onclick: () => answer(g.id, 'yes') }, 'Ich kann'),
+      h('button', { class: 'btn yes', type: 'button', 'aria-pressed': String(!!mine && mine.status === 'yes'), disabled: state.busy || (clash && !(mine && mine.status === 'yes')), onclick: () => answer(g.id, 'yes') }, 'Ich kann'),
       h('button', { class: 'btn no', type: 'button', 'aria-pressed': String(!!mine && mine.status === 'no'), disabled: state.busy, onclick: () => answer(g.id, 'no') }, 'Ich kann nicht')));
   }
+  if (meOk && clash && !(mine && mine.status === 'yes')) info.append(h('p', { class: 'note' }, 'Du hast an diesem Tag schon für die andere Mannschaft zugesagt. Sag dort zuerst ab, wenn du hier spielen willst.'));
   if (!teamOk && state.players[state.meId]) info.append(h('p', { class: 'note' }, 'Du bist nur für die andere Mannschaft eingetragen. Änderst du das oben bei „Mannschaft und E-Mail“, kannst du auch hier antworten.'));
   if (state.db) {
     info.append(h('div', { class: 'count' }, h('b', { class: 'y' }, ans.yes.length + ' zugesagt'), ' · ', h('b', { class: 'n' }, ans.no.length + ' abgesagt'), ' · ' + open + ' offen'));

@@ -345,6 +345,20 @@ export async function onRequest({ request, env, params }) {
           }
         } catch (e) { /* im Zweifel erlauben */ }
       }
+      if (b.status === 'yes' && !b.gameId.startsWith('ev:')) {
+        try {
+          const sched = await readSchedule(env);
+          const all = sched.teams.flatMap((t) => t.games || []);
+          const me = all.find((g) => g.id === b.gameId);
+          if (me) {
+            const same = all.filter((g) => g.id !== me.id && g.start.slice(0, 10) === me.start.slice(0, 10)).map((g) => g.id);
+            if (same.length) {
+              const ys = await env.DB.prepare("SELECT game_id FROM responses WHERE pid = ? AND status = 'yes'").bind(r.p.id).all();
+              if (ys.results.some((y) => same.includes(y.game_id))) return fail('double', 'Du hast an diesem Tag schon für die andere Mannschaft zugesagt. Sag dort zuerst ab.', 409);
+            }
+          }
+        } catch (e) { /* im Zweifel erlauben */ }
+      }
       if (b.status === null) await env.DB.prepare('DELETE FROM responses WHERE game_id = ? AND pid = ?').bind(b.gameId, r.p.id).run();
       else if (b.status === 'yes' || b.status === 'no') await env.DB.prepare('INSERT OR REPLACE INTO responses (game_id, pid, name, status, at) VALUES (?, ?, ?, ?, ?)').bind(b.gameId, r.p.id, r.p.name, b.status, Date.now()).run();
       else return fail('input', 'Ungültige Antwort.');
