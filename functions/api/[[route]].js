@@ -111,6 +111,25 @@ async function readLeague(env) {
     bilanz: m['bilanz' + i] ? m['bilanz' + i].data : null, bilanzAt: m['bilanz' + i] ? m['bilanz' + i].at : null })) };
 }
 
+const EVENT_KINDS = ['weihnacht', 'feier', 'stammtisch', 'sitzung', 'training', 'turnier', 'arbeit', 'sonst'];
+const ISO_RE = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/;
+function cleanEvent(b) {
+  const title = typeof b.title === 'string' ? b.title.trim().replace(/\s+/g, ' ') : '';
+  if (!title || title.length > 60) return { err: 'Bitte einen Titel eintragen (höchstens 60 Zeichen).' };
+  if (!EVENT_KINDS.includes(b.kind)) return { err: 'Bitte eine Art wählen.' };
+  if (typeof b.start !== 'string' || !ISO_RE.test(b.start) || isNaN(Date.parse(b.start + ':00Z'))) return { err: 'Bitte Datum und Uhrzeit eintragen.' };
+  let end = '';
+  if (b.end) {
+    if (typeof b.end !== 'string' || !ISO_RE.test(b.end) || isNaN(Date.parse(b.end + ':00Z'))) return { err: 'Das Ende ist ungültig.' };
+    if (b.end <= b.start) return { err: 'Das Ende muss nach dem Beginn liegen.' };
+    end = b.end;
+  }
+  const place = typeof b.place === 'string' ? b.place.trim().slice(0, 100) : '';
+  const descr = typeof b.descr === 'string' ? b.descr.trim().slice(0, 400) : '';
+  if (!['all', '0', '1'].includes(b.aud)) return { err: 'Bitte wählen, für wen der Termin ist.' };
+  return { title, kind: b.kind, start: b.start, end, place, descr, aud: b.aud };
+}
+
 const MAX_PLAYERS = 80;
 const MAX_TRIES = 10;
 const LOCK_MS = 10 * 60 * 1000;
@@ -170,7 +189,12 @@ async function readAll(env) {
   const players = {}; pl.results.forEach((r) => { players[r.id] = { name: r.name }; });
   const responses = {}; re.results.forEach((r) => { responses[r.game_id + '__' + r.pid] = { gameId: r.game_id, pid: r.pid, name: r.name, status: r.status, at: r.at }; });
   const notes = {}; no.results.forEach((r) => { notes[r.id] = { gameId: r.game_id, pid: r.pid, name: r.name, text: r.text, at: r.at }; });
-  return { ok: true, players, responses, notes };
+  const events = {};
+  try {
+    const ev = await env.DB.prepare('SELECT id, title, kind, start, end, place, descr, aud FROM events ORDER BY start').all();
+    ev.results.forEach((r) => { events[r.id] = { title: r.title, kind: r.kind, start: r.start, end: r.end || '', place: r.place || '', descr: r.descr || '', aud: r.aud }; });
+  } catch (e) { /* Tabelle "events" gibt es noch nicht – dann einfach keine Termine */ }
+  return { ok: true, players, responses, notes, events };
 }
 
 export async function onRequest({ request, env, params }) {
@@ -235,6 +259,31 @@ export async function onRequest({ request, env, params }) {
         if (!clean) return fail('input', 'Die Daten sind unvollständig oder ungültig.');
         const key = (b.op === 'saveLeague' ? 'league' : 'bilanz') + team;
         await env.DB.prepare('INSERT OR REPLACE INTO sync (k, val, at, ok_at, err) VALUES (?, ?, ?, ?, NULL)').bind(key, JSON.stringify(clean), Date.now(), Date.now()).run();
+        return out({ ok: true });
+      }
+      if (b.op === 'saveEvent') {
+        const c = cleanEvent(b);
+        if (c.err) return fail('input', c.err);
+        let id = b.id;
+        if (id !== undefined && id !== null && id !== '') {
+          if (!isStr(id, 60)) return fail('input', 'Ungültiger Termin.');
+          if (!(await env.DB.prepare('SELECT 1 FROM events WHERE id = ?').bind(id).first())) return fail('unknown', 'Diesen Termin gibt es nicht (mehr).', 404);
+          await env.DB.prepare('UPDATE events SET title = ?, kind = ?, start = ?, end = ?, place = ?, descr = ?, aud = ? WHERE id = ?').bind(c.title, c.kind, c.start, c.end, c.place, c.descr, c.aud, id).run();
+        } else {
+          const n = await env.DB.prepare('SELECT COUNT(*) AS c FROM events').first();
+          if (n.c >= 200) return fail('full', 'Es gibt schon sehr viele Termine. Bitte alte löschen.');
+          id = crypto.randomUUID().slice(0, 8);
+          await env.DB.prepare('INSERT INTO events (id, title, kind, start, end, place, descr, aud, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, c.title, c.kind, c.start, c.end, c.place, c.descr, c.aud, Date.now()).run();
+        }
+        return out({ ok: true, id });
+      }
+      if (b.op === 'deleteEvent') {
+        if (!isStr(b.id, 60)) return fail('input', 'Ungültiger Termin.');
+        await env.DB.batch([
+          env.DB.prepare('DELETE FROM responses WHERE game_id = ?').bind('ev:' + b.id),
+          env.DB.prepare('DELETE FROM notes WHERE game_id = ?').bind('ev:' + b.id),
+          env.DB.prepare('DELETE FROM events WHERE id = ?').bind(b.id),
+        ]);
         return out({ ok: true });
       }
       if (!isStr(b.id, 60)) return fail('input', 'Ungültiger Name.');

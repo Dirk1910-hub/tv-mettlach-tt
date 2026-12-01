@@ -159,6 +159,16 @@ button, input, select { font: inherit; color: inherit; }
 .balls .b { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); }
 .balls .b.on { border-color: var(--ball-fill); background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.65) 0 12%, transparent 14%), var(--ball-fill); }
 .balls .plus { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.card.event { border: 2px solid var(--ev); }
+.card.event .body { background: linear-gradient(135deg, color-mix(in srgb, var(--ev) 11%, var(--surface)), var(--surface) 70%); }
+.band.ev { background: var(--ev); color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.band.ev > span:first-child { flex: 0 0 auto; white-space: nowrap; }
+.band.ev .deco { flex: 1 1 0; min-width: 0; text-align: right; letter-spacing: 0.25em; white-space: nowrap; overflow: hidden; font-size: 0.95rem; }
+.date.ev { background: var(--ev); }
+.evicon { font-size: 1.35em; }
+.evdesc { margin: 0; overflow-wrap: anywhere; }
+.tag.evtag { color: var(--ev); border-color: var(--ev); }
+.evday { display: flex; flex-direction: column; gap: 12px; }
 .wrap.wide { max-width: 1000px; }
 .day { display: flex; flex-direction: column; gap: 10px; }
 .dayhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
@@ -269,6 +279,11 @@ details.login[open] { padding-bottom: 14px; }
   .hero h1, .hero .season { font-size: clamp(2rem, 9vw, 2.6rem); }
   .hero { padding-bottom: 28px; }
 }
+.evadmin summary { cursor: pointer; font-weight: 600; font-size: 1.05rem; }
+.evform { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.evl { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; color: var(--muted); flex: 1 1 140px; }
+.evlist li { display: flex; flex-direction: column; gap: 6px; }
+.evlist li.old { opacity: 0.6; }
 .upl { margin: 14px 0; padding-top: 10px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
 .upl h3 { font-size: 1rem; }
 .upl textarea { width: 100%; box-sizing: border-box; font: inherit; }
@@ -311,7 +326,7 @@ const TEAMS = /*TEAMS*/[];
 const BILANZ = /*BILANZ*/[];
 const MIN_PLAYERS = 6;
 
-const state = { db: null, canWrite: false, players: {}, responses: {}, meId: null, mode: 'login', busy: false, error: '', loaded: false, team: 0, view: 'next', loginOpen: false, mePin: '', admin: false, adminOpen: false, confirmDel: null, adminMsg: '', notes: {}, openNotes: new Set(), drafts: {} };
+const state = { db: null, canWrite: false, players: {}, responses: {}, meId: null, mode: 'login', busy: false, error: '', loaded: false, team: 0, view: 'next', loginOpen: false, mePin: '', admin: false, adminOpen: false, confirmDel: null, adminMsg: '', notes: {}, events: {}, openNotes: new Set(), drafts: {} };
 function currentGames() { return (TEAMS[state.team] || TEAMS[0]).games; }
 function loadTeam() {
   state.team = TEAMS.length > 1 ? -1 : 0;
@@ -496,11 +511,66 @@ function notesBlock(g) {
     box.append(h('p', { class: 'note' }, 'Noch keine Mitteilungen.'));
   }
   if (state.canWrite && me) {
-    const input = h('input', { class: 'field', id: 'note-' + g.id, type: 'text', maxlength: '200', autocomplete: 'off', placeholder: 'Kurze Mitteilung zum Spiel', 'aria-label': 'Mitteilung zum Spiel gegen ' + g.opp, value: state.drafts[g.id] || '', oninput: (e) => { state.drafts[g.id] = e.target.value; } });
+    const input = h('input', { class: 'field', id: 'note-' + g.id, type: 'text', maxlength: '200', autocomplete: 'off', placeholder: g.noteHint || 'Kurze Mitteilung zum Spiel', 'aria-label': g.noteHint ? 'Mitteilung zu ' + g.opp : 'Mitteilung zum Spiel gegen ' + g.opp, value: state.drafts[g.id] || '', oninput: (e) => { state.drafts[g.id] = e.target.value; } });
     box.append(h('form', { class: 'row', onsubmit: (e) => { e.preventDefault(); postNote(g.id, input.value); } },
       input, h('button', { class: 'btn primary', type: 'submit', disabled: state.busy }, 'Senden')));
   }
   return box;
+}
+
+/* ---------- Eigene Termine (Feiern, Sitzungen …) ---------- */
+const EVENT_KINDS = {
+  weihnacht: { label: 'Weihnachtsfeier', icon: '🎄', deco: '❄️ ⭐ 🎄 ⭐ ❄️', color: '#1f6b3a' },
+  feier: { label: 'Feier / Fest', icon: '🎉', deco: '🎈 ✨ 🎉 ✨ 🎈', color: '#8a2f8f' },
+  stammtisch: { label: 'Stammtisch', icon: '🍻', deco: '🥨 🍻 🥨 🍻', color: '#a15c0a' },
+  sitzung: { label: 'Spielersitzung', icon: '🗣️', deco: '📋 🗣️ 📋', color: '#1f4f8f' },
+  training: { label: 'Training', icon: '🏓', deco: '🏓 💪 🏓 💪', color: '#0f6b6b' },
+  turnier: { label: 'Turnier', icon: '🏆', deco: '🥇 🏆 🥇', color: '#8f6a00' },
+  arbeit: { label: 'Arbeitseinsatz', icon: '🧹', deco: '🔧 🧹 🔧', color: '#555f6b' },
+  sonst: { label: 'Termin', icon: '📌', deco: '📌 ✨ 📌', color: '#b23a2e' },
+};
+function eventList(team) {
+  return Object.entries(state.events || {}).map(([id, e]) => Object.assign({ rawId: id, id: 'ev:' + id, ev: true, opp: e.title, noteHint: 'Kurze Mitteilung zum Termin' }, e))
+    .filter((e) => team === -1 || e.aud === 'all' || e.aud === String(team))
+    .sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title, 'de'));
+}
+function eventEnd(e) { return e.end || e.start.slice(0, 10) + 'T23:59'; }
+function eventsUpcoming(team) { const now = new Date(); return eventList(team).filter((e) => when(eventEnd(e)) >= now); }
+function eventCard(e, opts) {
+  opts = opts || {};
+  const K = EVENT_KINDS[e.kind] || EVENT_KINDS.sonst;
+  const date = when(e.start);
+  const ans = answersFor(e.id);
+  const total = Object.keys(state.players).length;
+  const open = Math.max(0, total - ans.yes.length - ans.no.length);
+  const mine = state.responses[e.id + '__' + state.meId];
+  const meOk = state.db && state.canWrite && state.players[state.meId];
+  const days = daysUntil(date);
+  const sameDay = e.end && e.end.slice(0, 10) === e.start.slice(0, 10);
+  const timeLine = e.end ? (sameDay ? timeText(e.start).replace(' Uhr', '') + ' – ' + timeText(e.end) : timeText(e.start) + ' bis ' + fFull.format(when(e.end)) + ', ' + timeText(e.end)) : timeText(e.start);
+  const band = h('div', { class: 'band ev' }, h('span', null, K.label + ' · ' + (days === 0 ? 'heute' : days === 1 ? 'morgen' : days < 0 ? 'läuft' : 'in ' + days + ' Tagen')), h('span', { class: 'deco', 'aria-hidden': 'true' }, K.deco));
+  const aud = e.aud === 'all' ? 'Für alle' : 'Nur ' + ((TEAMS[+e.aud] && TEAMS[+e.aud].label) || (+e.aud + 1) + '. Herren');
+  const info = h('div', { class: 'info' },
+    h('h3', null, h('span', { class: 'evicon', 'aria-hidden': 'true' }, K.icon + ' '), e.title),
+    h('p', { class: 'meta' }, (opts.compact ? '' : fFull.format(date) + ', ') + timeLine),
+    e.place ? h('p', { class: 'meta' }, e.place + ' · ', h('a', { href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.place), target: '_blank', rel: 'noopener' }, 'Route')) : null,
+    e.descr ? h('p', { class: 'evdesc' }, e.descr) : null,
+    h('div', { class: 'tags' }, h('span', { class: 'tag evtag' }, K.label), h('span', { class: 'tag' }, aud)));
+  if (meOk) {
+    info.append(h('div', { class: 'answer' },
+      h('button', { class: 'btn yes', type: 'button', 'aria-pressed': String(!!mine && mine.status === 'yes'), disabled: state.busy, onclick: () => answer(e.id, 'yes') }, 'Ich komme'),
+      h('button', { class: 'btn no', type: 'button', 'aria-pressed': String(!!mine && mine.status === 'no'), disabled: state.busy, onclick: () => answer(e.id, 'no') }, 'Ich komme nicht')));
+  }
+  if (state.db) {
+    info.append(h('div', { class: 'count' }, h('b', { class: 'y' }, ans.yes.length + ' kommen'), ' · ', h('b', { class: 'n' }, ans.no.length + ' kommen nicht'), ' · ' + open + ' offen'));
+    if (ans.yes.length + ans.no.length) {
+      info.append(h('details', { class: 'names' }, h('summary', null, 'Wer?'),
+        h('ul', null, ans.yes.map((r) => h('li', { class: 'y' }, r.name + ' kommt')), ans.no.map((r) => h('li', { class: 'n' }, r.name + ' kommt nicht')))));
+    }
+    info.append(notesBlock(e));
+  }
+  const dateBox = h('div', { class: 'date ev' }, h('span', { class: 'dow' }, fDow.format(date)), h('span', { class: 'day' }, String(parts(e.start).d)), h('span', { class: 'mon' }, fMon.format(date)));
+  return h('article', { class: 'card game event', style: '--ev:' + K.color }, band, h('div', { class: 'body' }, opts.compact ? null : dateBox, info));
 }
 
 function ballRow(yes) {
@@ -627,6 +697,7 @@ function dayNote(entries) {
 function renderBoth() {
   const now = new Date();
   const days = new Map();
+  const evDays = new Map();
   const past = [];
   TEAMS.forEach((t, ti) => t.games.forEach((g) => {
     if (when(g.end) < now) { past.push({ g, label: t.label }); return; }
@@ -634,12 +705,16 @@ function renderBoth() {
     if (!days.has(k)) days.set(k, []);
     days.get(k).push({ g, ti, label: t.label });
   }));
+  eventsUpcoming(-1).forEach((e) => { const k = e.start.slice(0, 10); if (!evDays.has(k)) evDays.set(k, []); evDays.get(k).push(e); });
+  const keys = [...new Set([...days.keys(), ...evDays.keys()])].sort();
+  const firstGameKey = [...days.keys()].sort()[0];
   const up = $('upcoming');
   up.replaceChildren();
   let lastMonth = '';
-  [...days.keys()].sort().forEach((k, i) => {
-    const entries = days.get(k);
-    const date = when(entries[0].g.start);
+  keys.forEach((k) => {
+    const entries = days.get(k) || [];
+    const evs = evDays.get(k) || [];
+    const date = when(entries.length ? entries[0].g.start : evs[0].start);
     const m = fMonLong.format(date);
     if (m !== lastMonth) { up.append(h('div', { class: 'month' }, m)); lastMonth = m; }
     const n = daysUntil(date);
@@ -647,15 +722,20 @@ function renderBoth() {
     const head = h('div', { class: 'dayhead' },
       h('h3', null, fFull.format(date)),
       h('div', { class: 'tags' },
-        i === 0 ? h('span', { class: 'tag next' }, 'Nächster Spieltag · ' + (n === 0 ? 'heute' : n === 1 ? 'morgen' : 'in ' + n + ' Tagen')) : null,
-        h('span', { class: 'tag' + (sameHome ? ' home' : '') }, dayNote(entries))));
-    const cols = TEAMS.map((t, ti) => {
-      const mine = entries.filter((e) => e.ti === ti);
-      return h('div', { class: 'cell' }, mine.length ? mine.map((e) => gameCard(e.g, false, { compact: true, label: e.label })) : h('p', { class: 'note free' }, t.label + ' spielfrei'));
-    });
-    up.append(h('section', { class: 'day' }, head, h('div', { class: 'pair' }, cols)));
+        k === firstGameKey ? h('span', { class: 'tag next' }, 'Nächster Spieltag · ' + (n === 0 ? 'heute' : n === 1 ? 'morgen' : 'in ' + n + ' Tagen')) : null,
+        entries.length ? h('span', { class: 'tag' + (sameHome ? ' home' : '') }, dayNote(entries)) : null));
+    const sec = h('section', { class: 'day' }, head);
+    if (evs.length) sec.append(h('div', { class: 'evday' }, evs.map((e) => eventCard(e, { compact: true }))));
+    if (entries.length) {
+      const cols = TEAMS.map((t, ti) => {
+        const mine = entries.filter((e) => e.ti === ti);
+        return h('div', { class: 'cell' }, mine.length ? mine.map((e) => gameCard(e.g, false, { compact: true, label: e.label })) : h('p', { class: 'note free' }, t.label + ' spielfrei'));
+      });
+      sec.append(h('div', { class: 'pair' }, cols));
+    }
+    up.append(sec);
   });
-  if (!days.size) up.append(h('p', { class: 'note' }, 'Keine weiteren Spiele in dieser Saison.'));
+  if (!keys.length) up.append(h('p', { class: 'note' }, 'Keine weiteren Spiele in dieser Saison.'));
 
   past.sort((a, b) => a.g.start.localeCompare(b.g.start));
   const pb = $('past');
@@ -667,15 +747,16 @@ function renderGames() {
   if (state.team === -1) { renderBoth(); return; }
   const now = new Date();
   const GAMES = currentGames();
-  const upcoming = GAMES.filter((g) => when(g.end) >= now);
+  const upcoming = GAMES.filter((g) => when(g.end) >= now).concat(eventsUpcoming(state.team)).sort((a, b) => a.start.localeCompare(b.start));
   const past = GAMES.filter((g) => when(g.end) < now);
+  const firstGame = upcoming.findIndex((x) => !x.ev);
   const up = $('upcoming');
   up.replaceChildren();
   let lastMonth = '';
   upcoming.forEach((g, i) => {
     const m = fMonLong.format(when(g.start));
     if (m !== lastMonth) { up.append(h('div', { class: 'month' }, m)); lastMonth = m; }
-    up.append(gameCard(g, i === 0));
+    up.append(g.ev ? eventCard(g) : gameCard(g, i === firstGame));
   });
   if (!upcoming.length) up.append(h('p', { class: 'note' }, 'Keine weiteren Spiele in dieser Saison.'));
 
@@ -764,6 +845,7 @@ function renderAdmin() {
   if (state.adminOpen) d.setAttribute('open', '');
   d.append(h('button', { class: 'btn', type: 'button', onclick: adminLogout }, 'Als Admin abmelden'));
   if (state.adminMsg) d.append(h('p', { class: 'msg' }, state.adminMsg));
+  adminEventsBlock(d);
   adminUploadBlock(d);
   (state.sync || []).forEach((t) => d.append(h('p', { class: 'note' }, 'Termine ' + t.club + ': ' + (t.error ? 'Problem – ' + t.error : 'in Ordnung') + (t.okAt ? ' · zuletzt geholt ' + fmtTime(t.okAt) : ''))));
   if (!names.length) d.append(h('p', { class: 'note' }, 'Noch niemand angemeldet.'));
@@ -1017,6 +1099,78 @@ function adminUploadBlock(d) {
     u.msg ? h('p', { class: 'msg' }, u.msg) : null));
 }
 
+/* ---------- Eigene Termine anlegen (nur Admin) ---------- */
+state.evForm = null; state.evMsg = ''; state.evOpen = false; state.evConfirm = null;
+function evBlank() { return { id: '', kind: 'weihnacht', title: '', date: '', from: '19:00', to: '', date2: '', place: '', descr: '', aud: 'all' }; }
+function evFromEvent(id, e) {
+  const d1 = e.start.slice(0, 10);
+  return { id, kind: e.kind, title: e.title, date: d1, from: e.start.slice(11, 16), to: e.end ? e.end.slice(11, 16) : '', date2: e.end && e.end.slice(0, 10) !== d1 ? e.end.slice(0, 10) : '', place: e.place || '', descr: e.descr || '', aud: e.aud };
+}
+async function adminSaveEvent() {
+  const f = state.evForm;
+  if (!f || state.busy) return;
+  state.evMsg = '';
+  if (!f.title.trim()) { state.evMsg = 'Bitte einen Titel eintragen.'; return render(); }
+  if (!f.date || !f.from) { state.evMsg = 'Bitte Datum und Uhrzeit eintragen.'; return render(); }
+  const body = { password: adminPw(), op: 'saveEvent', id: f.id || undefined, kind: f.kind, title: f.title, start: f.date + 'T' + f.from, end: f.to ? (f.date2 || f.date) + 'T' + f.to : '', place: f.place, descr: f.descr, aud: f.aud };
+  state.busy = true; render();
+  const j = await api('admin', body);
+  if (j.ok) { state.evMsg = f.id ? 'Der Termin wurde geändert.' : 'Der Termin ist gespeichert und für alle sichtbar.'; state.evForm = null; } else state.evMsg = j.message;
+  state.busy = false; await refresh(true);
+}
+async function adminDeleteEvent(id) {
+  if (state.busy) return;
+  state.busy = true; render();
+  const j = await api('admin', { password: adminPw(), op: 'deleteEvent', id });
+  state.evMsg = j.ok ? 'Der Termin wurde gelöscht.' : j.message; state.evConfirm = null;
+  state.busy = false; await refresh(true);
+}
+function adminEventsBlock(d) {
+  const f = state.evForm;
+  const box = h('details', { class: 'upl evadmin', ontoggle: (e) => { state.evOpen = e.target.open; } }, h('summary', null, 'Eigene Termine (Feier, Sitzung …)'));
+  if (state.evOpen) box.setAttribute('open', '');
+  const upd = (k) => (e) => { state.evForm[k] = e.target.value; };
+  if (state.evMsg) box.append(h('p', { class: 'msg' }, state.evMsg));
+  if (!f) {
+    box.append(h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => { state.evForm = evBlank(); state.evMsg = ''; state.evOpen = true; render(); } }, 'Neuen Termin anlegen')));
+  } else {
+    const kind = h('select', { class: 'field', id: 'ev-kind', 'aria-label': 'Art des Termins', onchange: upd('kind') },
+      Object.entries(EVENT_KINDS).map(([k, v]) => h('option', Object.assign({ value: k }, f.kind === k ? { selected: '' } : {}), v.icon + ' ' + v.label)));
+    const aud = h('select', { class: 'field', id: 'ev-aud', 'aria-label': 'Für wen', onchange: upd('aud') },
+      [['all', 'Für alle'], ['0', 'Nur ' + TEAMS[0].label], ['1', 'Nur ' + (TEAMS[1] ? TEAMS[1].label : '2. Herren')]].map((o) => h('option', Object.assign({ value: o[0] }, f.aud === o[0] ? { selected: '' } : {}), o[1])));
+    const inp = (id, type, k, label, extra) => h('input', Object.assign({ class: 'field', id, type, 'aria-label': label, placeholder: label, value: f[k], oninput: upd(k) }, extra || {}));
+    box.append(h('form', { class: 'evform', onsubmit: (e) => { e.preventDefault(); adminSaveEvent(); } },
+      h('h3', null, f.id ? 'Termin ändern' : 'Neuer Termin'),
+      kind,
+      inp('ev-title', 'text', 'title', 'Titel (z. B. Weihnachtsfeier)', { maxlength: '60' }),
+      h('label', { class: 'evl' }, 'Datum', inp('ev-date', 'date', 'date', 'Datum')),
+      h('div', { class: 'row' },
+        h('label', { class: 'evl' }, 'Beginn', inp('ev-from', 'time', 'from', 'Beginn')),
+        h('label', { class: 'evl' }, 'Ende (kann leer bleiben)', inp('ev-to', 'time', 'to', 'Ende'))),
+      inp('ev-place', 'text', 'place', 'Ort (z. B. Vereinsheim, Mettlach)', { maxlength: '100' }),
+      h('textarea', { class: 'field', id: 'ev-descr', rows: '3', maxlength: '400', placeholder: 'Beschreibung (z. B. Wir bringen Essen mit)', 'aria-label': 'Beschreibung', oninput: upd('descr') }, f.descr),
+      aud,
+      h('div', { class: 'row' },
+        h('button', { class: 'btn primary', type: 'submit', disabled: state.busy }, f.id ? 'Änderung speichern' : 'Termin speichern'),
+        h('button', { class: 'btn', type: 'button', disabled: state.busy, onclick: () => { state.evForm = null; render(); } }, 'Abbrechen'))));
+  }
+  const all = Object.entries(state.events || {}).sort((a, b) => a[1].start.localeCompare(b[1].start));
+  if (all.length) {
+    box.append(h('ul', { class: 'uplist evlist' }, all.map(([id, e]) => {
+      const K = EVENT_KINDS[e.kind] || EVENT_KINDS.sonst;
+      const old = when(eventEnd(e)) < new Date();
+      return h('li', { class: old ? 'old' : '' },
+        h('span', null, K.icon + ' ' + e.title + ' · ' + fDow.format(when(e.start)) + ' ' + pad(parts(e.start).d) + '.' + pad(parts(e.start).mo) + '.' + parts(e.start).y + ' ' + timeText(e.start) + (old ? ' (vorbei)' : '')),
+        h('span', { class: 'row' },
+          h('button', { class: 'btn', type: 'button', disabled: state.busy, onclick: () => { state.evForm = evFromEvent(id, e); state.evMsg = ''; state.evOpen = true; render(); } }, 'Ändern'),
+          state.evConfirm === id
+            ? [h('button', { class: 'btn danger', type: 'button', disabled: state.busy, onclick: () => adminDeleteEvent(id) }, 'Ja, löschen'), h('button', { class: 'btn', type: 'button', onclick: () => { state.evConfirm = null; render(); } }, 'Nein')]
+            : h('button', { class: 'btn', type: 'button', disabled: state.busy, onclick: () => { state.evConfirm = id; render(); } }, 'Löschen')));
+    })));
+  } else if (!f) box.append(h('p', { class: 'note' }, 'Noch keine eigenen Termine.'));
+  d.append(box);
+}
+
 function setStatus(text) { const s = $('status'); s.hidden = !text; s.textContent = text || ''; }
 
 
@@ -1032,10 +1186,10 @@ function saveCred(id, pin) { try { if (id) { localStorage.setItem('mettlach-play
 function loadPin() { try { return localStorage.getItem('mettlach-pin') || ''; } catch (e) { return ''; } }
 let lastData = '';
 function applyData(j) {
-  const txt = JSON.stringify([j.players, j.responses, j.notes]);
+  const txt = JSON.stringify([j.players, j.responses, j.notes, j.events]);
   if (txt === lastData) return false;
   lastData = txt;
-  state.players = j.players; state.responses = j.responses; state.notes = j.notes;
+  state.players = j.players; state.responses = j.responses; state.notes = j.notes; state.events = j.events || {};
   if (state.meId && !state.players[state.meId]) { state.meId = null; state.mePin = ''; saveCred(null); }
   return true;
 }
