@@ -78,6 +78,39 @@ async function readSchedule(env) {
   return { ok: true, teams: out };
 }
 
+// ---- Ergebnisse, Tabellen und Bilanz (vom Admin hochgeladen) ----
+const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+const int = (v) => (Number.isFinite(v) ? Math.max(-9999, Math.min(9999, Math.trunc(v))) : 0);
+const pair = (v) => (typeof v === 'string' && /^\d{1,4}:\d{1,4}$/.test(v) ? v : '');
+function cleanLeague(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.table) || !Array.isArray(d.rows)) return null;
+  if (d.table.length < 2 || d.table.length > 24 || d.rows.length > 400) return null;
+  const table = d.table.map((r) => ({ rank: int(r.rank), name: str(r.name, 60), played: int(r.played), w: int(r.w), d: int(r.d), l: int(r.l), goals: pair(r.goals), diff: int(r.diff), pts: pair(r.pts) }));
+  if (table.some((r) => !r.name || !r.goals || !r.pts)) return null;
+  const rows = d.rows.map((r) => ({ date: str(r.date, 10), time: str(r.time, 5), home: str(r.home, 60), guest: str(r.guest, 60),
+    res: Array.isArray(r.res) && r.res.length === 2 ? [int(r.res[0]), int(r.res[1])] : null, na: r.na === true }));
+  if (rows.some((r) => !r.home || !r.guest)) return null;
+  return { title: str(d.title, 80), asOf: str(d.asOf, 20), table, rows };
+}
+function cleanBilanz(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.einzel) || !Array.isArray(d.doppel) || !d.tot) return null;
+  if (d.einzel.length > 40 || d.doppel.length > 80) return null;
+  const einzel = d.einzel.map((r) => ({ rank: str(r.rank, 8), name: str(r.name, 60), n: int(r.n), pos: Array.isArray(r.pos) ? r.pos.slice(0, 6).map((x) => pair(x)) : [], sum: pair(r.sum) }));
+  while (einzel.some((r) => r.pos.length < 6)) einzel.forEach((r) => { while (r.pos.length < 6) r.pos.push(''); });
+  const doppel = d.doppel.map((r) => ({ pair: str(r.pair, 120), n: int(r.n), sum: pair(r.sum) }));
+  const t = d.tot, tot = { einzel: pair(t.einzel), doppel: pair(t.doppel), gesamt: pair(t.gesamt) };
+  if (pair(t.kampflosE)) tot.kampflosE = t.kampflosE;
+  if (pair(t.kampflosD)) tot.kampflosD = t.kampflosD;
+  if (!tot.einzel || !tot.doppel || !tot.gesamt || einzel.some((r) => !r.name) || doppel.some((r) => !r.pair)) return null;
+  return { einzel, doppel, tot, asOf: str(d.asOf, 20) };
+}
+async function readLeague(env) {
+  const { results } = await env.DB.prepare("SELECT k, val, at FROM sync WHERE k IN ('league0','league1','bilanz0','bilanz1')").all();
+  const m = {}; results.forEach((r) => { try { m[r.k] = { data: JSON.parse(r.val), at: r.at }; } catch (e) { /* ignorieren */ } });
+  return { ok: true, teams: [0, 1].map((i) => ({ league: m['league' + i] ? m['league' + i].data : null, leagueAt: m['league' + i] ? m['league' + i].at : null,
+    bilanz: m['bilanz' + i] ? m['bilanz' + i].data : null, bilanzAt: m['bilanz' + i] ? m['bilanz' + i].at : null })) };
+}
+
 const MAX_PLAYERS = 80;
 const MAX_TRIES = 10;
 const LOCK_MS = 10 * 60 * 1000;
@@ -145,6 +178,7 @@ export async function onRequest({ request, env, params }) {
   try {
     if (request.method === 'GET' && route === 'data') return out(await readAll(env));
     if (request.method === 'GET' && route === 'schedule') return out(await readSchedule(env));
+    if (request.method === 'GET' && route === 'league') return out(await readLeague(env));
     if (request.method !== 'POST') return fail('method', 'Nicht erlaubt.', 405);
     let b;
     try { b = await request.json(); } catch (e) { return fail('input', 'Ungültige Anfrage.'); }
@@ -194,6 +228,15 @@ export async function onRequest({ request, env, params }) {
       const bad401 = await checkAdmin(env, b.password);
       if (bad401) return bad401;
       if (b.op === 'check') return out({ ok: true });
+      if (b.op === 'saveLeague' || b.op === 'saveBilanz') {
+        const team = b.team === 0 || b.team === 1 ? b.team : -1;
+        if (team < 0) return fail('input', 'Ungültige Mannschaft.');
+        const clean = b.op === 'saveLeague' ? cleanLeague(b.data) : cleanBilanz(b.data);
+        if (!clean) return fail('input', 'Die Daten sind unvollständig oder ungültig.');
+        const key = (b.op === 'saveLeague' ? 'league' : 'bilanz') + team;
+        await env.DB.prepare('INSERT OR REPLACE INTO sync (k, val, at, ok_at, err) VALUES (?, ?, ?, ?, NULL)').bind(key, JSON.stringify(clean), Date.now(), Date.now()).run();
+        return out({ ok: true });
+      }
       if (!isStr(b.id, 60)) return fail('input', 'Ungültiger Name.');
       if (b.op === 'setpin') {
         if (!isPin(b.pin)) return fail('input', 'Die neue PIN besteht aus 4 Ziffern.');
