@@ -130,6 +130,96 @@ function cleanEvent(b) {
   return { title, kind: b.kind, start: b.start, end, place, descr, aud: b.aud };
 }
 
+// ---- Erinnerungs-Mails (Brevo) ----
+const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
+const DOW = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function berlinNow() {
+  const o = {};
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date()).forEach((q) => { o[q.type] = q.value; });
+  return o.year + '-' + o.month + '-' + o.day + 'T' + o.hour + ':' + o.minute;
+}
+// Fenster: ab jetzt bis Dienstag 23:59 der Folgewoche
+function windowEnd(nowIso) {
+  const [y, m, d] = nowIso.slice(0, 10).split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const dow = (dt.getUTCDay() + 6) % 7;
+  dt.setUTCDate(dt.getUTCDate() + (6 - dow) + 2);
+  return dt.toISOString().slice(0, 10) + 'T23:59';
+}
+function dayText(iso) {
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+  return DOW[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] + ' ' + iso.slice(8, 10) + '.' + iso.slice(5, 7) + '. ' + iso.slice(11, 16) + ' Uhr';
+}
+function mailBody(name, items, site, unsub) {
+  const lines = items.map((i) => dayText(i.start) + ' – ' + i.text);
+  const text = 'Hallo ' + name + ',\n\nfür die nächsten Tage fehlt noch deine Zu- oder Absage:\n\n' + lines.map((l) => '• ' + l).join('\n') +
+    '\n\nBitte kurz antworten: ' + site + '\n\nDanke und viele Grüße\nTV Mettlach Tischtennis\n\nKeine Erinnerungen mehr? ' + unsub + '\n';
+  const html = '<div style="font-family:Arial,sans-serif;font-size:16px;color:#1b2733"><p>Hallo ' + esc(name) + ',</p><p>für die nächsten Tage fehlt noch deine Zu- oder Absage:</p><ul>' +
+    lines.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul><p><a href="' + esc(site) + '" style="background:#1a4f86;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">Jetzt antworten</a></p>' +
+    '<p>Danke und viele Grüße<br>TV Mettlach Tischtennis</p><p style="font-size:12px;color:#667"><a href="' + esc(unsub) + '">Keine Erinnerungen mehr</a></p></div>';
+  return { text, html };
+}
+async function sendMail(env, to, name, subject, body) {
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST', headers: { 'api-key': env.BREVO_KEY, 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({ sender: { name: 'TV Mettlach Tischtennis', email: env.MAIL_FROM }, to: [{ email: to, name }], subject, textContent: body.text, htmlContent: body.html }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error('Brevo ' + res.status);
+}
+// opts: { send, only, force, now }
+export async function runRemind(env, origin, opts) {
+  const nowIso = opts.now || berlinNow();
+  const today = nowIso.slice(0, 10);
+  if (opts.send && !opts.only && !opts.force) {
+    const last = await env.DB.prepare("SELECT val FROM sync WHERE k = 'remind_last'").first();
+    if (last && last.val === today) return { ok: true, skipped: 'Heute wurde schon erinnert.', sent: 0, failed: 0, list: [] };
+  }
+  if (opts.send && (!env.BREVO_KEY || !env.MAIL_FROM)) return { ok: false, error: 'nomail', message: 'Der E-Mail-Versand ist noch nicht eingerichtet (BREVO_KEY / MAIL_FROM fehlen).' };
+  const end = windowEnd(nowIso);
+  const sched = await readSchedule(env);
+  const items = [];
+  sched.teams.forEach((t, i) => (t.games || []).forEach((g) => {
+    if (g.start >= nowIso && g.start <= end) items.push({ id: g.id, start: g.start, team: i, aud: String(i), text: (g.home ? 'Heim gegen ' : 'Auswärts bei ') + g.opp + ' (' + (i + 1) + '. Herren)' });
+  }));
+  try {
+    const ev = await env.DB.prepare('SELECT id, title, start, aud FROM events').all();
+    ev.results.forEach((e) => { if (e.start >= nowIso && e.start <= end) items.push({ id: 'ev:' + e.id, start: e.start, aud: e.aud, text: e.title }); });
+  } catch (e) { /* noch keine Termine-Tabelle */ }
+  const cs = await env.DB.prepare("SELECT c.pid, c.teams, c.email, c.token, p.name FROM contacts c JOIN players p ON p.id = c.pid WHERE c.remind = 1 AND c.email != ''").all();
+  const rs = await env.DB.prepare('SELECT game_id, pid FROM responses').all();
+  const answered = new Set(rs.results.map((r) => r.game_id + '__' + r.pid));
+  const site = origin + '/';
+  const list = []; let sent = 0, failed = 0;
+  for (const c of cs.results) {
+    if (opts.only && c.pid !== opts.only) continue;
+    const mine = items.filter((i) => (i.aud === 'all' || c.teams.includes(i.aud)) && !answered.has(i.id + '__' + c.pid)).sort((a, b) => a.start.localeCompare(b.start));
+    if (!mine.length) continue;
+    const entry = { name: c.name, email: c.email, items: mine.map((i) => dayText(i.start) + ' – ' + i.text) };
+    if (opts.send) {
+      try { await sendMail(env, c.email, c.name, 'Tischtennis: bitte Zu- oder Absage', mailBody(c.name, mine, site, origin + '/api/unsub?t=' + c.token)); sent++; entry.sent = true; }
+      catch (e) { failed++; entry.sent = false; }
+    }
+    list.push(entry);
+  }
+  if (opts.send && !opts.only && !opts.force && failed === 0) await env.DB.prepare("INSERT OR REPLACE INTO sync (k, val, at, ok_at, err) VALUES ('remind_last', ?, ?, ?, NULL)").bind(today, Date.now(), Date.now()).run();
+  return { ok: true, window: nowIso + ' bis ' + end, sent, failed, list };
+}
+function cleanContact(b) {
+  const teams = Array.isArray(b.teams) ? [...new Set(b.teams.filter((x) => x === 0 || x === 1))].sort().join('') : '';
+  const email = typeof b.email === 'string' ? b.email.trim().toLowerCase() : '';
+  if (!teams) return { err: 'Bitte wähle mindestens eine Mannschaft.' };
+  if (email && (email.length > 120 || !EMAIL_RE.test(email))) return { err: 'Die E-Mail-Adresse sieht nicht richtig aus.' };
+  return { teams, email, remind: email && b.remind !== false ? 1 : 0 };
+}
+const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(16))).map((x) => x.toString(16).padStart(2, '0')).join('');
+async function saveContact(env, pid, c) {
+  const old = await env.DB.prepare('SELECT token FROM contacts WHERE pid = ?').bind(pid).first();
+  await env.DB.prepare('INSERT OR REPLACE INTO contacts (pid, teams, email, remind, token, updated) VALUES (?, ?, ?, ?, ?, ?)').bind(pid, c.teams, c.email, c.remind, old ? old.token : newToken(), Date.now()).run();
+}
+
 const MAX_PLAYERS = 80;
 const MAX_TRIES = 10;
 const LOCK_MS = 10 * 60 * 1000;
@@ -203,6 +293,19 @@ export async function onRequest({ request, env, params }) {
     if (request.method === 'GET' && route === 'data') return out(await readAll(env));
     if (request.method === 'GET' && route === 'schedule') return out(await readSchedule(env));
     if (request.method === 'GET' && route === 'league') return out(await readLeague(env));
+    if (route === 'unsub' && request.method === 'GET') {
+      const tk = new URL(request.url).searchParams.get('t') || '';
+      const res = tk.length === 32 ? await env.DB.prepare('UPDATE contacts SET remind = 0 WHERE token = ?').bind(tk).run() : null;
+      const ok = res && res.meta && res.meta.changes > 0;
+      return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:sans-serif;max-width:30em;margin:2em auto;padding:0 1em"><h2>' + (ok ? 'Erledigt' : 'Link ungültig') + '</h2><p>' +
+        (ok ? 'Du bekommst keine Erinnerungs-Mails mehr. Du kannst sie auf der Seite jederzeit wieder einschalten.' : 'Dieser Abmelde-Link ist nicht gültig.') + '</p><p><a href="/">Zur Spielplan-Seite</a></p></body>', { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+    }
+    if (route === 'remind') {
+      const u = new URL(request.url);
+      const key = u.searchParams.get('key') || '';
+      if (!env.REMIND_KEY || key.length < 8 || (await sha('remind:' + key)) !== (await sha('remind:' + env.REMIND_KEY))) return fail('key', 'Falscher Schlüssel.', 401);
+      return out(await runRemind(env, u.origin, { send: !u.searchParams.get('dry'), only: u.searchParams.get('only') || '', force: !!u.searchParams.get('force') }));
+    }
     if (request.method !== 'POST') return fail('method', 'Nicht erlaubt.', 405);
     let b;
     try { b = await request.json(); } catch (e) { return fail('input', 'Ungültige Anfrage.'); }
@@ -216,8 +319,11 @@ export async function onRequest({ request, env, params }) {
       const n = await env.DB.prepare('SELECT COUNT(*) AS c FROM players').first();
       if (n.c >= MAX_PLAYERS) return fail('full', 'Es sind schon zu viele Namen angelegt. Bitte beim Admin melden.');
       if (await env.DB.prepare('SELECT 1 FROM players WHERE id = ?').bind(id).first()) return fail('exists', 'Diesen Namen gibt es schon. Melde dich damit an.', 409);
+      let contact = null;
+      if (b.teams !== undefined) { contact = cleanContact(b); if (contact.err) return fail('input', contact.err); }
       const salt = newSalt();
       await env.DB.prepare('INSERT INTO players (id, name, salt, pin, created) VALUES (?, ?, ?, ?, ?)').bind(id, name, salt, await sha(salt + ':' + b.pin), Date.now()).run();
+      if (contact) { try { await saveContact(env, id, contact); } catch (e) { /* Tabelle fehlt noch */ } }
       return out({ ok: true, id, name });
     }
     if (route === 'login') {
@@ -232,6 +338,19 @@ export async function onRequest({ request, env, params }) {
       else if (b.status === 'yes' || b.status === 'no') await env.DB.prepare('INSERT OR REPLACE INTO responses (game_id, pid, name, status, at) VALUES (?, ?, ?, ?, ?)').bind(b.gameId, r.p.id, r.p.name, b.status, Date.now()).run();
       else return fail('input', 'Ungültige Antwort.');
       return out({ ok: true });
+    }
+    if (route === 'profile-get' || route === 'profile-save') {
+      const r = await checkPlayer(env, b.id, b.pin);
+      if (r.err) return r.err;
+      try {
+        if (route === 'profile-save') {
+          const c = cleanContact(b);
+          if (c.err) return fail('input', c.err);
+          await saveContact(env, r.p.id, c);
+        }
+        const row = await env.DB.prepare('SELECT teams, email, remind FROM contacts WHERE pid = ?').bind(r.p.id).first();
+        return out({ ok: true, profile: row ? { teams: row.teams.split('').map(Number), email: row.email, remind: !!row.remind } : null });
+      } catch (e) { return fail('server', 'Das Profil kann gerade nicht gespeichert werden.', 500); }
     }
     if (route === 'note') {
       const r = await checkPlayer(env, b.id, b.pin);
@@ -261,6 +380,11 @@ export async function onRequest({ request, env, params }) {
         await env.DB.prepare('INSERT OR REPLACE INTO sync (k, val, at, ok_at, err) VALUES (?, ?, ?, ?, NULL)').bind(key, JSON.stringify(clean), Date.now(), Date.now()).run();
         return out({ ok: true });
       }
+      if (b.op === 'contacts') {
+        const cs = await env.DB.prepare('SELECT c.pid, c.teams, c.email, c.remind, p.name FROM contacts c JOIN players p ON p.id = c.pid ORDER BY p.name').all().catch(() => ({ results: [] }));
+        return out({ ok: true, contacts: cs.results.map((c) => ({ pid: c.pid, name: c.name, teams: c.teams, email: c.email, remind: !!c.remind })), mailReady: !!(env.BREVO_KEY && env.MAIL_FROM), cronReady: !!env.REMIND_KEY });
+      }
+      if (b.op === 'remind') return out(await runRemind(env, new URL(request.url).origin, { send: b.send === true, force: true }));
       if (b.op === 'saveEvent') {
         const c = cleanEvent(b);
         if (c.err) return fail('input', c.err);
@@ -299,6 +423,7 @@ export async function onRequest({ request, env, params }) {
           env.DB.prepare('DELETE FROM responses WHERE pid = ?').bind(b.id),
           env.DB.prepare('DELETE FROM players WHERE id = ?').bind(b.id),
         ]);
+        try { await env.DB.prepare('DELETE FROM contacts WHERE pid = ?').bind(b.id).run(); } catch (e) { /* Tabelle fehlt noch */ }
         return out({ ok: true });
       }
       return fail('input', 'Unbekannte Aktion.');

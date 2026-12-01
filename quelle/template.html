@@ -279,6 +279,11 @@ details.login[open] { padding-bottom: 14px; }
   .hero h1, .hero .season { font-size: clamp(2rem, 9vw, 2.6rem); }
   .hero { padding-bottom: 28px; }
 }
+.teamchecks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.tmchk { display: flex; align-items: center; gap: 6px; min-height: 36px; }
+.tmchk input { width: 20px; height: 20px; }
+.regextra .field, .login > .field { flex: 0 0 auto; }
+.regextra { flex: 1 1 100%; display: flex; flex-direction: column; gap: 8px; }
 .evadmin summary { cursor: pointer; font-weight: 600; font-size: 1.05rem; }
 .evform { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .evl { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; color: var(--muted); flex: 1 1 140px; }
@@ -406,10 +411,11 @@ async function register(name, pin) {
   name = name.trim().replace(/\s+/g, ' ');
   if (name.length < 2) { state.error = 'Bitte gib deinen Namen ein.'; return render(); }
   if (!/^\d{4}$/.test(pin)) { state.error = 'Die PIN besteht aus 4 Ziffern.'; return render(); }
+  if (!state.reg.teams.length) { state.error = 'Bitte wähle deine Mannschaft (1., 2. oder beide).'; return render(); }
   state.busy = true; render();
-  const j = await api('register', { name, pin });
+  const j = await api('register', { name, pin, teams: state.reg.teams, email: state.reg.email });
   if (!j.ok) { state.busy = false; state.error = j.message; return render(); }
-  state.meId = j.id; state.mePin = pin; state.mode = 'login'; state.error = ''; saveCred(j.id, pin);
+  state.meId = j.id; state.mePin = pin; state.mode = 'login'; state.error = ''; saveCred(j.id, pin); state.reg = { teams: [], email: '' };
   state.busy = false; await refresh(true);
 }
 function logout() { state.meId = null; state.mePin = ''; saveCred(null); state.error = ''; render(); }
@@ -427,6 +433,7 @@ function renderAccount() {
   if (me) {
     box.append(h('div', { class: 'card who' }, h('span', null, 'Angemeldet als ', h('b', null, me.name)),
       h('button', { class: 'btn link', type: 'button', onclick: logout }, 'Abmelden')));
+    if (typeof profileBlock === 'function') { const pb = profileBlock(); if (pb) box.append(pb); }
     return;
   }
   const names = Object.entries(state.players).sort((a, b) => a[1].name.localeCompare(b[1].name, 'de'));
@@ -434,9 +441,9 @@ function renderAccount() {
   const pin = h('input', { class: 'field', id: 'pin', type: 'password', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', placeholder: 'PIN (4 Ziffern)', 'aria-label': 'PIN mit 4 Ziffern' });
   let form;
   if (reg) {
-    const nameIn = h('input', { class: 'field', id: 'newname', type: 'text', maxlength: '40', autocomplete: 'off', placeholder: 'Dein Name', 'aria-label': 'Dein Name' });
+    const nameIn = h('input', { class: 'field', id: 'newname', type: 'text', maxlength: '40', autocomplete: 'off', placeholder: 'Dein Name', 'aria-label': 'Dein Name', value: state.drafts.newname || '', oninput: (e) => { state.drafts.newname = e.target.value; } });
     form = h('form', { class: 'row', onsubmit: (e) => { e.preventDefault(); register(nameIn.value, pin.value); } },
-      nameIn, pin, h('button', { class: 'btn primary', type: 'submit', disabled: state.busy }, 'Anlegen'));
+      nameIn, pin, typeof regExtra === 'function' ? regExtra() : null, h('button', { class: 'btn primary', type: 'submit', disabled: state.busy }, 'Anlegen'));
   } else {
     const sel = h('select', { class: 'field', id: 'who', 'aria-label': 'Dein Name' },
       h('option', { value: '' }, 'Name wählen'), names.map(([id, p]) => h('option', { value: id }, p.name)));
@@ -846,6 +853,7 @@ function renderAdmin() {
   d.append(h('button', { class: 'btn', type: 'button', onclick: adminLogout }, 'Als Admin abmelden'));
   if (state.adminMsg) d.append(h('p', { class: 'msg' }, state.adminMsg));
   adminEventsBlock(d);
+  adminRemindBlock(d);
   adminUploadBlock(d);
   (state.sync || []).forEach((t) => d.append(h('p', { class: 'note' }, 'Termine ' + t.club + ': ' + (t.error ? 'Problem – ' + t.error : 'in Ordnung') + (t.okAt ? ' · zuletzt geholt ' + fmtTime(t.okAt) : ''))));
   if (!names.length) d.append(h('p', { class: 'note' }, 'Noch niemand angemeldet.'));
@@ -1168,6 +1176,93 @@ function adminEventsBlock(d) {
             : h('button', { class: 'btn', type: 'button', disabled: state.busy, onclick: () => { state.evConfirm = id; render(); } }, 'Löschen')));
     })));
   } else if (!f) box.append(h('p', { class: 'note' }, 'Noch keine eigenen Termine.'));
+  d.append(box);
+}
+
+/* ---------- Erinnerungs-Mail: Mannschaft + E-Mail ---------- */
+state.reg = { teams: [], email: '' };
+state.prof = { for: null, loaded: false, loading: false, teams: [], email: '', remind: true, has: false, open: false, msg: '' };
+function teamChecks(model, onchange) {
+  return h('div', { class: 'teamchecks', role: 'group', 'aria-label': 'Mannschaft' }, TEAMS.map((t, i) => {
+    const box = h('input', Object.assign({ type: 'checkbox', id: 'tm-' + i + '-' + (model === state.reg ? 'r' : 'p') }, model.teams.includes(i) ? { checked: '' } : {}));
+    box.addEventListener('change', () => { model.teams = model.teams.filter((x) => x !== i).concat(box.checked ? [i] : []).sort(); if (onchange) onchange(); });
+    return h('label', { class: 'tmchk' }, box, ' ' + t.label);
+  }));
+}
+function regExtra() {
+  const email = h('input', { class: 'field', id: 'regmail', type: 'email', autocomplete: 'off', placeholder: 'E-Mail (für die Montags-Erinnerung)', 'aria-label': 'E-Mail-Adresse', value: state.reg.email, oninput: (e) => { state.reg.email = e.target.value; } });
+  return h('div', { class: 'regextra' },
+    h('p', { class: 'note' }, 'Ich spiele in der (auch beide möglich):'), teamChecks(state.reg), email,
+    h('p', { class: 'note' }, 'Mit E-Mail bekommst du montags eine freundliche Erinnerung, wenn du noch nicht geantwortet hast. Die Adresse sieht nur der Admin. Du kannst dich in jeder Mail abmelden. Ohne E-Mail einfach leer lassen.'));
+}
+async function loadProfile() {
+  const p = state.prof;
+  if (p.loading || !state.meId) return;
+  p.loading = true;
+  const j = await api('profile-get', { id: state.meId, pin: state.mePin });
+  p.loading = false; p.loaded = true;
+  if (j.ok) { p.has = !!j.profile; if (j.profile) { p.teams = j.profile.teams; p.email = j.profile.email; p.remind = j.profile.remind; } else { p.open = true; } }
+  render();
+}
+async function saveProfile() {
+  const p = state.prof;
+  if (state.busy) return;
+  if (!p.teams.length) { p.msg = 'Bitte wähle mindestens eine Mannschaft.'; return render(); }
+  state.busy = true; p.msg = ''; render();
+  const j = await api('profile-save', { id: state.meId, pin: state.mePin, teams: p.teams, email: p.email, remind: p.remind });
+  state.busy = false;
+  if (j.ok) { p.has = true; p.msg = p.email && p.remind ? 'Gespeichert. Du bekommst montags eine Erinnerung.' : 'Gespeichert.'; } else p.msg = j.message;
+  render();
+}
+function profileBlock() {
+  const p = state.prof;
+  if (p.for !== state.meId) Object.assign(p, { for: state.meId, loaded: false, loading: false, teams: [], email: '', remind: true, has: false, open: false, msg: '' });
+  if (!p.loaded) { loadProfile(); return null; }
+  const email = h('input', { class: 'field', id: 'profmail', type: 'email', autocomplete: 'off', placeholder: 'E-Mail', 'aria-label': 'E-Mail-Adresse', value: p.email, oninput: (e) => { p.email = e.target.value; } });
+  const rem = h('input', Object.assign({ type: 'checkbox', id: 'profremind' }, p.remind ? { checked: '' } : {}));
+  rem.addEventListener('change', () => { p.remind = rem.checked; });
+  const d = h('details', { class: 'card login', ontoggle: (e) => { p.open = e.target.open; } },
+    h('summary', null, p.has ? 'Meine Mannschaft und E-Mail' : 'Bitte Mannschaft und E-Mail eintragen'),
+    h('p', { class: 'note' }, 'Ich spiele in der:'), teamChecks(p), email,
+    h('label', { class: 'tmchk' }, rem, ' Montags erinnern, wenn ich noch nicht geantwortet habe'),
+    h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', disabled: state.busy, onclick: saveProfile }, 'Speichern')),
+    p.msg ? h('p', { class: 'msg' }, p.msg) : null);
+  if (p.open || !p.has) d.setAttribute('open', '');
+  return d;
+}
+
+/* ---------- Erinnerungen: Übersicht für den Admin ---------- */
+state.rm = { open: false, msg: '', contacts: null, ready: null, cron: null, preview: null, confirm: false };
+async function adminRemindLoad() {
+  const j = await api('admin', { password: adminPw(), op: 'contacts' });
+  if (j.ok) { state.rm.contacts = j.contacts; state.rm.ready = j.mailReady; state.rm.cron = j.cronReady; state.rm.msg = ''; } else state.rm.msg = j.message;
+  render();
+}
+async function adminRemindRun(send) {
+  if (state.busy) return;
+  state.busy = true; state.rm.confirm = false; state.rm.msg = ''; render();
+  const j = await api('admin', { password: adminPw(), op: 'remind', send });
+  state.busy = false;
+  if (!j.ok) state.rm.msg = j.message;
+  else { state.rm.preview = j.list; state.rm.msg = send ? 'Gesendet: ' + j.sent + (j.failed ? ' · Fehler: ' + j.failed : '') : (j.list.length ? j.list.length + ' Personen würden jetzt eine Mail bekommen:' : 'Im Moment müsste niemand erinnert werden.'); }
+  render();
+}
+function adminRemindBlock(d) {
+  const r = state.rm;
+  const box = h('details', { class: 'upl evadmin', ontoggle: (e) => { r.open = e.target.open; if (r.open && !r.contacts) adminRemindLoad(); } }, h('summary', null, 'Erinnerungs-Mails'));
+  if (r.open) box.setAttribute('open', '');
+  if (r.contacts) {
+    const n = r.contacts.filter((c) => c.remind && c.email).length;
+    box.append(h('p', { class: 'note' }, n + ' von ' + r.contacts.length + ' haben die Erinnerung an. Die anderen haben noch nichts eingetragen oder sich abgemeldet.'));
+    box.append(h('p', { class: 'note' }, 'E-Mail-Versand: ' + (r.ready ? 'eingerichtet' : 'noch NICHT eingerichtet') + ' · Montags automatisch: ' + (r.cron ? 'Schlüssel vorhanden' : 'noch NICHT eingerichtet')));
+    box.append(h('ul', { class: 'uplist' }, r.contacts.map((c) => h('li', null, c.name + ' · ' + c.teams.split('').map((x) => (+x + 1) + '.').join(' + ') + ' · ' + (c.email || 'keine E-Mail') + (c.email && !c.remind ? ' (abgemeldet)' : '')))));
+  }
+  box.append(h('div', { class: 'row' },
+    h('button', { class: 'btn', type: 'button', disabled: state.busy, onclick: () => adminRemindRun(false) }, 'Vorschau: wer würde erinnert?'),
+    r.confirm ? [h('button', { class: 'btn danger', type: 'button', disabled: state.busy, onclick: () => adminRemindRun(true) }, 'Ja, jetzt wirklich senden'), h('button', { class: 'btn', type: 'button', onclick: () => { r.confirm = false; render(); } }, 'Abbrechen')]
+      : h('button', { class: 'btn', type: 'button', disabled: state.busy, onclick: () => { r.confirm = true; render(); } }, 'Jetzt an alle senden')));
+  if (r.msg) box.append(h('p', { class: 'msg' }, r.msg));
+  if (r.preview && r.preview.length) box.append(h('ul', { class: 'uplist' }, r.preview.map((e) => h('li', null, h('b', null, e.name + ' (' + e.email + ')'), h('br'), e.items.join(' | ')))));
   d.append(box);
 }
 

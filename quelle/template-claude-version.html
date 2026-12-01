@@ -395,6 +395,7 @@ function renderAccount() {
   if (me) {
     box.append(h('div', { class: 'card who' }, h('span', null, 'Angemeldet als ', h('b', null, me.name)),
       h('button', { class: 'btn link', type: 'button', onclick: logout }, 'Abmelden')));
+    if (typeof profileBlock === 'function') { const pb = profileBlock(); if (pb) box.append(pb); }
     return;
   }
   const names = Object.entries(state.players).sort((a, b) => a[1].name.localeCompare(b[1].name, 'de'));
@@ -402,9 +403,9 @@ function renderAccount() {
   const pin = h('input', { class: 'field', id: 'pin', type: 'password', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', placeholder: 'PIN (4 Ziffern)', 'aria-label': 'PIN mit 4 Ziffern' });
   let form;
   if (reg) {
-    const nameIn = h('input', { class: 'field', id: 'newname', type: 'text', maxlength: '40', autocomplete: 'off', placeholder: 'Dein Name', 'aria-label': 'Dein Name' });
+    const nameIn = h('input', { class: 'field', id: 'newname', type: 'text', maxlength: '40', autocomplete: 'off', placeholder: 'Dein Name', 'aria-label': 'Dein Name', value: state.drafts.newname || '', oninput: (e) => { state.drafts.newname = e.target.value; } });
     form = h('form', { class: 'row', onsubmit: (e) => { e.preventDefault(); register(nameIn.value, pin.value); } },
-      nameIn, pin, h('button', { class: 'btn primary', type: 'submit', disabled: state.busy }, 'Anlegen'));
+      nameIn, pin, typeof regExtra === 'function' ? regExtra() : null, h('button', { class: 'btn primary', type: 'submit', disabled: state.busy }, 'Anlegen'));
   } else {
     const sel = h('select', { class: 'field', id: 'who', 'aria-label': 'Dein Name' },
       h('option', { value: '' }, 'Name wählen'), names.map(([id, p]) => h('option', { value: id }, p.name)));

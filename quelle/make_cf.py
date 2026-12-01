@@ -77,10 +77,11 @@ async function register(name, pin) {
   name = name.trim().replace(/\s+/g, ' ');
   if (name.length < 2) { state.error = 'Bitte gib deinen Namen ein.'; return render(); }
   if (!/^\d{4}$/.test(pin)) { state.error = 'Die PIN besteht aus 4 Ziffern.'; return render(); }
+  if (!state.reg.teams.length) { state.error = 'Bitte wähle deine Mannschaft (1., 2. oder beide).'; return render(); }
   state.busy = true; render();
-  const j = await api('register', { name, pin });
+  const j = await api('register', { name, pin, teams: state.reg.teams, email: state.reg.email });
   if (!j.ok) { state.busy = false; state.error = j.message; return render(); }
-  state.meId = j.id; state.mePin = pin; state.mode = 'login'; state.error = ''; saveCred(j.id, pin);
+  state.meId = j.id; state.mePin = pin; state.mode = 'login'; state.error = ''; saveCred(j.id, pin); state.reg = { teams: [], email: '' };
   state.busy = false; await refresh(true);
 }
 ''')
@@ -228,14 +229,14 @@ old2_ = "  if (!names.length) d.append(h('p', { class: 'note' }, 'Noch niemand a
 assert old2_ in s
 s = s.replace(old2_, "  (state.sync || []).forEach((t) => d.append(h('p', { class: 'note' }, 'Termine ' + t.club + ': ' + (t.error ? 'Problem – ' + t.error : 'in Ordnung') + (t.okAt ? ' · zuletzt geholt ' + fmtTime(t.okAt) : ''))));" + "\n" + old2_, 1)
 
-LEAGUE_JS = open("league-parse.js", encoding="utf-8").read() + "\n" + open("upload-ui.js", encoding="utf-8").read() + "\n" + open("events-ui.js", encoding="utf-8").read() + "\n"
+LEAGUE_JS = open("league-parse.js", encoding="utf-8").read() + "\n" + open("upload-ui.js", encoding="utf-8").read() + "\n" + open("events-ui.js", encoding="utf-8").read() + "\n" + open("reminder-ui.js", encoding="utf-8").read() + "\n"
 assert "function setStatus(" in s
 s = s.replace("function setStatus(", LEAGUE_JS + "function setStatus(", 1)
 old_u = "  (state.sync || []).forEach((t) => d.append("
 assert old_u in s
-s = s.replace(old_u, "  adminEventsBlock(d);\n  adminUploadBlock(d);\n" + old_u, 1)
+s = s.replace(old_u, "  adminEventsBlock(d);\n  adminRemindBlock(d);\n  adminUploadBlock(d);\n" + old_u, 1)
 s = s.replace("loadSchedule();\n  setInterval(() => { if (!document.hidden) refresh(false); }, 15000);\n  setInterval(() => { if (!document.hidden) loadSchedule(); }, 30 * 60 * 1000);", "loadAll();\n  setInterval(() => { if (!document.hidden) refresh(false); }, 15000);\n  setInterval(() => { if (!document.hidden) loadAll(); }, 30 * 60 * 1000);", 1)
 s = s.replace("if (Date.now() - lastSched > 10 * 60 * 1000) loadSchedule();", "if (Date.now() - lastSched > 10 * 60 * 1000) loadAll();", 1)
 assert "loadAll();\n  setInterval" in s and "lastSched > 10 * 60 * 1000) loadAll()" in s
-s = s.replace("</style>", ".evadmin summary { cursor: pointer; font-weight: 600; font-size: 1.05rem; }\n.evform { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }\n.evl { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; color: var(--muted); flex: 1 1 140px; }\n.evlist li { display: flex; flex-direction: column; gap: 6px; }\n.evlist li.old { opacity: 0.6; }\n.upl { margin: 14px 0; padding-top: 10px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }\n.upl h3 { font-size: 1rem; }\n.upl textarea { width: 100%; box-sizing: border-box; font: inherit; }\n.uplist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }\n.uplist li.good { color: var(--yes); }\n.uplist li.bad { color: var(--no); }\n</style>", 1)
+s = s.replace("</style>", ".teamchecks { display: flex; flex-wrap: wrap; gap: 8px 18px; }\n.tmchk { display: flex; align-items: center; gap: 6px; min-height: 36px; }\n.tmchk input { width: 20px; height: 20px; }\n.regextra .field, .login > .field { flex: 0 0 auto; }\n.regextra { flex: 1 1 100%; display: flex; flex-direction: column; gap: 8px; }\n.evadmin summary { cursor: pointer; font-weight: 600; font-size: 1.05rem; }\n.evform { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }\n.evl { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; color: var(--muted); flex: 1 1 140px; }\n.evlist li { display: flex; flex-direction: column; gap: 6px; }\n.evlist li.old { opacity: 0.6; }\n.upl { margin: 14px 0; padding-top: 10px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }\n.upl h3 { font-size: 1rem; }\n.upl textarea { width: 100%; box-sizing: border-box; font: inherit; }\n.uplist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }\n.uplist li.good { color: var(--yes); }\n.uplist li.bad { color: var(--no); }\n</style>", 1)
 open("template-cf.html", "w", encoding="utf-8").write(s)

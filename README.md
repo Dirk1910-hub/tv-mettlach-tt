@@ -17,3 +17,10 @@ Spielplan, Ergebnisse, Tabellen, Bilanz und Zu-/Absagen für die 1. und 2. Herre
 ## Ergebnisse, Tabellen, Bilanz
 In der Verwaltung (Admin-Passwort) lassen sich die PDFs "Tabelle und Spielplan" hochladen und der Bilanz-Text einfügen.
 Die Seite liest sie im Browser aus (`vendor/` enthält pdf.js), prüft sie gegen die Tabelle und speichert sie in der Datenbank.
+
+## Erinnerungs-Mails (Brevo)
+- Tabelle `contacts` (siehe schema.sql) in D1 anlegen.
+- Cloudflare-Variablen (Secrets): `BREVO_KEY` (API-Schlüssel), `MAIL_FROM` (bei Brevo bestätigte Absender-Adresse), `REMIND_KEY` (selbst gewähltes langes Passwort).
+- Montags 8:00 (Europe/Berlin) ruft ein Zeitplan-Dienst (z. B. cron-job.org) `https://<seite>/api/remind?key=<REMIND_KEY>` auf.
+- Zusätze: `&dry=1` (nur Vorschau, sendet nichts), `&only=<spieler-id>` (nur eine Person), `&force=1` (auch zweimal am Tag).
+- Erinnert wird, wer noch nicht geantwortet hat: Spiele und Termine ab jetzt bis Dienstag 23:59 der Folgewoche.
