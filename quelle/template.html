@@ -842,6 +842,7 @@ function boot() {
   clubEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goHome(); } });
   loadTeam();
   state.db = true; state.canWrite = true;
+  try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {}); } catch (e) { /* ignorieren */ }
   state.meId = loadMe(); state.mePin = loadPin();
   render();
   setStatus('Zu- und Absagen werden geladen …');
