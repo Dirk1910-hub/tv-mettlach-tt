@@ -159,6 +159,7 @@ button, input, select { font: inherit; color: inherit; }
 .balls .b { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); }
 .balls .b.on { border-color: var(--ball-fill); background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.65) 0 12%, transparent 14%), var(--ball-fill); }
 .balls .plus { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.today { margin: -8px 6px -6px; text-align: right; font-size: 0.9rem; font-weight: 600; color: var(--ink); }
 .ticker { overflow: hidden; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 0; font-size: 0.95rem; font-weight: 600; white-space: nowrap; }
 .ticker .track { display: inline-flex; width: max-content; animation: tick var(--dur, 30s) linear infinite; }
 .ticker:hover .track, .ticker:focus-within .track { animation-play-state: paused; }
@@ -273,6 +274,8 @@ details.login[open] { padding-bottom: 14px; }
       <div class="season">Saison 2026/27</div>
     </div>
   </header>
+
+  <p id="today" class="today"></p>
 
   <div id="ticker" class="ticker" hidden></div>
 
@@ -772,6 +775,14 @@ function tickerItems() {
   });
   return items.sort((a, b) => a.label.localeCompare(b.label, 'de'));
 }
+const fToday = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+function renderToday() {
+  const el = $('today');
+  if (!el) return;
+  const txt = fToday.format(new Date());
+  if (el.textContent !== txt) el.textContent = txt;
+  if (!renderToday.t) renderToday.t = setInterval(renderToday, 60000);
+}
 function renderTicker() {
   const box = $('ticker');
   const custom = (state.tickerText || '').trim();
@@ -804,6 +815,7 @@ function render() {
   const t = TEAMS[state.team] || TEAMS[0];
   $('wrap').classList.toggle('wide', state.team === -1);
   $('club').textContent = state.team === -1 ? 'TV Mettlach 1885' : t.club;
+  renderToday();
   renderTicker();
   renderAccount();
   renderAdmin();
