@@ -47,7 +47,7 @@ function adminEventsBlock(d) {
         h('label', { class: 'evl' }, 'Beginn', inp('ev-from', 'time', 'from', 'Beginn')),
         h('label', { class: 'evl' }, 'Ende (kann leer bleiben)', inp('ev-to', 'time', 'to', 'Ende'))),
       inp('ev-place', 'text', 'place', 'Ort (z. B. Vereinsheim, Mettlach)', { maxlength: '100' }),
-      h('textarea', { class: 'field', id: 'ev-descr', rows: '3', maxlength: '400', placeholder: 'Beschreibung (z. B. Wir bringen Essen mit)', 'aria-label': 'Beschreibung', oninput: upd('descr') }, f.descr),
+      h('textarea', { class: 'field', id: 'ev-descr', rows: '6', maxlength: '400', placeholder: 'Beschreibung (z. B. Wir bringen Essen mit)', 'aria-label': 'Beschreibung', oninput: upd('descr') }, f.descr),
       aud,
       h('div', { class: 'row' },
         h('button', { class: 'btn primary', type: 'submit', disabled: state.busy }, f.id ? 'Änderung speichern' : 'Termin speichern'),

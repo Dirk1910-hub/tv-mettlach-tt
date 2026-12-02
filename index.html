@@ -189,7 +189,7 @@ button, input, select { font: inherit; color: inherit; }
 .band.ev .deco { flex: 1 1 0; min-width: 0; text-align: right; letter-spacing: 0.25em; white-space: nowrap; overflow: hidden; font-size: 0.95rem; }
 .date.ev { background: var(--ev); }
 .evicon { font-size: 1.35em; }
-.evdesc { margin: 0; overflow-wrap: anywhere; }
+.evdesc { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .tag.evtag { color: var(--ev); border-color: var(--ev); }
 .evday { display: flex; flex-direction: column; gap: 12px; }
 .wrap.wide { max-width: 1000px; }
@@ -302,6 +302,9 @@ details.login[open] { padding-bottom: 14px; }
   .hero h1, .hero .season { font-size: clamp(2rem, 9vw, 2.6rem); }
   .hero { padding-bottom: 28px; }
 }
+.evform .field { flex: 0 0 auto; font: inherit; width: 100%; box-sizing: border-box; }
+.evform > .evl { flex: 0 0 auto; }
+.evform textarea.field { min-height: 8rem; resize: vertical; line-height: 1.4; }
 details.login, details.admin { padding: 0 14px; border-radius: 10px; }
 details.login[open], details.admin[open] { padding-bottom: 12px; }
 .login summary, .admin summary { padding: 8px 0; font-size: 0.98rem; }
@@ -1246,7 +1249,7 @@ function adminEventsBlock(d) {
         h('label', { class: 'evl' }, 'Beginn', inp('ev-from', 'time', 'from', 'Beginn')),
         h('label', { class: 'evl' }, 'Ende (kann leer bleiben)', inp('ev-to', 'time', 'to', 'Ende'))),
       inp('ev-place', 'text', 'place', 'Ort (z. B. Vereinsheim, Mettlach)', { maxlength: '100' }),
-      h('textarea', { class: 'field', id: 'ev-descr', rows: '3', maxlength: '400', placeholder: 'Beschreibung (z. B. Wir bringen Essen mit)', 'aria-label': 'Beschreibung', oninput: upd('descr') }, f.descr),
+      h('textarea', { class: 'field', id: 'ev-descr', rows: '6', maxlength: '400', placeholder: 'Beschreibung (z. B. Wir bringen Essen mit)', 'aria-label': 'Beschreibung', oninput: upd('descr') }, f.descr),
       aud,
       h('div', { class: 'row' },
         h('button', { class: 'btn primary', type: 'submit', disabled: state.busy }, f.id ? 'Änderung speichern' : 'Termin speichern'),
