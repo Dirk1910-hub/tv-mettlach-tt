@@ -373,6 +373,12 @@ details.login[open], details.admin[open] { padding-bottom: 12px; }
 .welcome { padding: 14px 16px; border-radius: 14px; }
 .welcome h2 { margin: 0 0 4px; font-family: var(--font-head); font-size: 1.6rem; }
 .welcome p { margin: 0; }
+
+/* Nussecke links in der Datumszeile */
+.todayrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -15px 6px -6px; min-height: 32px; }
+.todayrow .today { margin: 0 0 0 auto; }
+.todayrow .walnut { position: static; flex: 0 0 auto; }
+.accwrap .who { padding-right: 16px; }
 </style>
 </head>
 <body>
@@ -392,13 +398,13 @@ details.login[open], details.admin[open] { padding-bottom: 12px; }
     </div>
   </header>
 
-  <p id="today" class="today"></p>
+  <div class="todayrow"><button class="walnut" id="walnut-btn" type="button" aria-label="Nussecke antippen für eine Überraschung"><svg viewBox="0 0 48 44" aria-hidden="true"><ellipse cx="25" cy="41" rx="17" ry="2.4" fill="rgba(0,0,0,.2)"/><path d="M6 38L6 6L43 38z" fill="#d9a25a" stroke="#5a3320" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 33.5L9 14L31.5 33.5z" fill="#b9772f"/><g fill="#f3d9a4" stroke="#8d561f" stroke-width=".9"><ellipse cx="12.5" cy="19.5" rx="3" ry="1.7" transform="rotate(-30 12.5 19.5)"/><ellipse cx="13" cy="27" rx="3" ry="1.7" transform="rotate(25 13 27)"/><ellipse cx="19.5" cy="29.5" rx="3" ry="1.7" transform="rotate(-8 19.5 29.5)"/><ellipse cx="18.5" cy="23.5" rx="2.8" ry="1.6" transform="rotate(35 18.5 23.5)"/><ellipse cx="26" cy="31.5" rx="2.4" ry="1.4"/></g><path d="M6 38H43" stroke="#5a3320" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg></button><p id="today" class="today"></p></div>
 
   <div id="ticker" class="ticker" hidden></div>
 
   <section id="focus" aria-label="Dein nächstes Spiel"></section>
 
-  <div class="accwrap"><section id="account" aria-label="Anmeldung"></section><button class="walnut" id="walnut-btn" type="button" aria-label="Nussecke antippen für eine Überraschung"><svg viewBox="0 0 48 44" aria-hidden="true"><ellipse cx="25" cy="41" rx="17" ry="2.4" fill="rgba(0,0,0,.2)"/><path d="M6 38L6 6L43 38z" fill="#d9a25a" stroke="#5a3320" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 33.5L9 14L31.5 33.5z" fill="#b9772f"/><g fill="#f3d9a4" stroke="#8d561f" stroke-width=".9"><ellipse cx="12.5" cy="19.5" rx="3" ry="1.7" transform="rotate(-30 12.5 19.5)"/><ellipse cx="13" cy="27" rx="3" ry="1.7" transform="rotate(25 13 27)"/><ellipse cx="19.5" cy="29.5" rx="3" ry="1.7" transform="rotate(-8 19.5 29.5)"/><ellipse cx="18.5" cy="23.5" rx="2.8" ry="1.6" transform="rotate(35 18.5 23.5)"/><ellipse cx="26" cy="31.5" rx="2.4" ry="1.4"/></g><path d="M6 38H43" stroke="#5a3320" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg></button></div>
+  <div class="accwrap"><section id="account" aria-label="Anmeldung"></section></div>
   
   <p id="status" class="note" role="status" hidden></p>
   <section id="teams" aria-label="Mannschaft"></section>
@@ -958,6 +964,9 @@ function focusCard(g, ti) {
 function renderFocus() {
   const box = $('focus');
   box.replaceChildren();
+  /* Angemeldet: "Angemeldet als …" direkt unter der Laufschrift, darunter das Spiel. Abgemeldet: erst Begrüßung, dann Anmeldung. */
+  const acc = document.querySelector('.accwrap');
+  if (acc) { if (state.players[state.meId]) { if (acc.nextElementSibling !== box) acc.after(box); } else if (acc.previousElementSibling !== box) acc.before(box); }
   if (!state.db || state.view !== 'next') return;
   const me = state.players[state.meId];
   if (!me) {
