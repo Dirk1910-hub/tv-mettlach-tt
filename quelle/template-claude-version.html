@@ -296,7 +296,7 @@ const TEAMS = /*TEAMS*/[];
 const BILANZ = /*BILANZ*/[];
 const MIN_PLAYERS = 6;
 
-const state = { db: null, canWrite: false, players: {}, responses: {}, meId: null, mode: 'login', busy: false, error: '', loaded: false, team: 0, view: 'next', loginOpen: false, admin: false, adminOpen: false, confirmDel: null, adminMsg: '', notes: {}, events: {}, openNotes: new Set(), drafts: {} };
+const state = { db: null, canWrite: false, players: {}, responses: {}, meId: null, mode: 'login', busy: false, error: '', loaded: false, team: 0, view: 'next', loginOpen: false, admin: false, adminOpen: false, confirmDel: null, adminMsg: '', notes: {}, events: {}, tickerText: '', openNotes: new Set(), drafts: {} };
 function currentGames() { return (TEAMS[state.team] || TEAMS[0]).games; }
 function loadTeam() {
   state.team = TEAMS.length > 1 ? -1 : 0;
@@ -774,14 +774,15 @@ function tickerItems() {
 }
 function renderTicker() {
   const box = $('ticker');
-  const items = tickerItems();
-  const key = JSON.stringify(items.map((i) => [i.label, i.g.opp, i.g.home, i.g.result]));
-  if (!items.length) { box.hidden = true; box.dataset.key = ''; return; }
+  const custom = (state.tickerText || '').trim();
+  const items = custom ? [] : tickerItems();
+  const key = custom ? 'c:' + custom : JSON.stringify(items.map((i) => [i.label, i.g.opp, i.g.home, i.g.result]));
+  if (!items.length && !custom) { box.hidden = true; box.dataset.key = ''; return; }
   box.hidden = false;
   if (box.dataset.key === key) return;
   box.dataset.key = key;
   const seg = (hide) => {
-    const el = h('span', hide ? { class: 'seg', 'aria-hidden': 'true' } : { class: 'seg' }, '🏓 Letzte Ergebnisse: ');
+    const el = h('span', hide ? { class: 'seg', 'aria-hidden': 'true' } : { class: 'seg' }, custom ? '🏓 ' + custom : '🏓 Letzte Ergebnisse: ');
     items.forEach((i, k) => {
       const a = i.g.result[0], b = i.g.result[1];
       const cls = a > b ? 'w' : a < b ? 'l' : 'd';
@@ -790,9 +791,9 @@ function renderTicker() {
     });
     return el;
   };
-  const len = items.reduce((n, i) => n + i.label.length + i.g.opp.length + 40, 20);
+  const len = custom ? custom.length + 20 : items.reduce((n, i) => n + i.label.length + i.g.opp.length + 40, 20);
   box.style.setProperty('--dur', Math.max(18, Math.round(len * 0.2)) + 's');
-  box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Letzte Ergebnisse');
+  box.setAttribute('role', 'region'); box.setAttribute('aria-label', custom ? 'Laufschrift' : 'Letzte Ergebnisse');
   box.replaceChildren(h('div', { class: 'track' }, seg(false), seg(true)));
 }
 

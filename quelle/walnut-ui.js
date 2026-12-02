@@ -3,6 +3,8 @@ state.walnut = null; state.wOpen = false; state.wAdmin = { open: false, msg: '',
 async function loadWalnut() {
   const j = await api('walnut');
   if (j.ok) state.walnut = j.walnut || null;
+  const t = await api('ticker');
+  if (t.ok && t.text !== state.tickerText) { state.tickerText = t.text || ''; render(); }
 }
 function ytId(u) {
   try {
@@ -94,6 +96,30 @@ function adminWalnutBlock(d) {
     h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', disabled: state.busy || !a.link.trim(), onclick: () => adminSaveWalnut({ kind: 'video', url: a.link.trim() }) }, 'Video-Link speichern')),
     h('p', { class: 'note' }, 'Text unter dem Bild:'), cap,
     h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: openWalnut }, 'Ansehen'), w ? h('button', { class: 'btn', type: 'button', disabled: state.busy, onclick: adminDeleteWalnut }, 'Entfernen') : null),
+    a.msg ? h('p', { class: 'msg' }, a.msg) : null);
+  d.append(box);
+}
+
+/* ---------- Laufschrift pflegen (Admin) ---------- */
+state.tkAdmin = { open: false, text: null, msg: '' };
+async function adminSaveTicker(text) {
+  if (state.busy) return;
+  state.busy = true; state.tkAdmin.msg = ''; render();
+  const j = await api('admin', { password: adminPw(), op: 'saveTicker', text });
+  state.busy = false;
+  if (j.ok) { state.tickerText = j.text; state.tkAdmin.text = null; state.tkAdmin.msg = j.text ? 'Gespeichert. Die Laufschrift zeigt jetzt deinen Text.' : 'Der Text ist leer. Die Laufschrift zeigt wieder die letzten Ergebnisse.'; } else state.tkAdmin.msg = j.message;
+  render();
+}
+function adminTickerBlock(d) {
+  const a = state.tkAdmin;
+  const cur = a.text === null ? state.tickerText : a.text;
+  const box = h('details', { class: 'upl evadmin', ontoggle: (e) => { a.open = e.target.open; } }, h('summary', null, 'Laufschrift'));
+  if (a.open) box.setAttribute('open', '');
+  box.append(h('p', { class: 'note' }, 'Eigener Text für die Laufschrift. Wenn das Feld leer ist, laufen die letzten Ergebnisse.'),
+    h('textarea', { class: 'field', id: 'tk-text', rows: '3', maxlength: '300', placeholder: 'z. B. Weihnachtsfeier am 19.12. im Vereinsheim, bitte zusagen!', 'aria-label': 'Text der Laufschrift', oninput: (e) => { a.text = e.target.value; } }, cur),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn primary', type: 'button', disabled: state.busy, onclick: () => adminSaveTicker(a.text === null ? state.tickerText : a.text) }, 'Speichern'),
+      h('button', { class: 'btn', type: 'button', disabled: state.busy || !state.tickerText, onclick: () => { a.text = ''; adminSaveTicker(''); } }, 'Leeren (Ergebnisse zeigen)')),
     a.msg ? h('p', { class: 'msg' }, a.msg) : null);
   d.append(box);
 }

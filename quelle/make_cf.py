@@ -235,7 +235,7 @@ assert "function setStatus(" in s
 s = s.replace("function setStatus(", LEAGUE_JS + "function setStatus(", 1)
 old_u = "  (state.sync || []).forEach((t) => d.append("
 assert old_u in s
-s = s.replace(old_u, "  adminEventsBlock(d);\n  adminRemindBlock(d);\n  adminWalnutBlock(d);\n  adminUploadBlock(d);\n" + old_u, 1)
+s = s.replace(old_u, "  adminEventsBlock(d);\n  adminRemindBlock(d);\n  adminTickerBlock(d);\n  adminWalnutBlock(d);\n  adminUploadBlock(d);\n" + old_u, 1)
 s = s.replace("loadSchedule();\n  setInterval(() => { if (!document.hidden) refresh(false); }, 15000);\n  setInterval(() => { if (!document.hidden) loadSchedule(); }, 30 * 60 * 1000);", "loadAll();\n  setInterval(() => { if (!document.hidden) refresh(false); }, 15000);\n  setInterval(() => { if (!document.hidden) loadAll(); }, 30 * 60 * 1000);", 1)
 s = s.replace("if (Date.now() - lastSched > 10 * 60 * 1000) loadSchedule();", "if (Date.now() - lastSched > 10 * 60 * 1000) loadAll();", 1)
 assert "loadAll();\n  setInterval" in s and "lastSched > 10 * 60 * 1000) loadAll()" in s

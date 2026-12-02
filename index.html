@@ -385,7 +385,7 @@ const TEAMS = [{"label": "1. Herren", "club": "TV Mettlach 1885", "league": "BL 
 const BILANZ = [{"einzel": [{"rank": "1.1", "name": "Stefan Rühl", "n": 7, "pos": ["4:3", "5:2", "", "", "", ""], "sum": "9:5"}, {"rank": "1.2", "name": "Thomas Rühl", "n": 8, "pos": ["3:5", "2:4", "", "", "", ""], "sum": "5:9"}, {"rank": "1.3", "name": "Armin Görg", "n": 8, "pos": ["0:1", "0:1", "1:3", "5:2", "", ""], "sum": "6:7"}, {"rank": "1.4", "name": "Steffen Sieren", "n": 5, "pos": ["", "", "2:2", "0:2", "", ""], "sum": "2:4"}, {"rank": "1.5", "name": "Dirk Fröhlich", "n": 8, "pos": ["", "", "1:3", "1:2", "1:0", "4:0"], "sum": "7:5"}, {"rank": "1.6", "name": "Dirk Thinnes", "n": 6, "pos": ["", "", "", "", "4:2", "2:2"], "sum": "6:4"}, {"rank": "2.1", "name": "Maurice Dincher", "n": 5, "pos": ["", "", "", "", "3:1", "2:1"], "sum": "5:2"}, {"rank": "2.2", "name": "Alexander Wolf", "n": 1, "pos": ["", "", "", "", "0:1", ""], "sum": "0:1"}], "doppel": [{"pair": "Armin Görg / Dirk Fröhlich", "n": 8, "sum": "1:7"}, {"pair": "Stefan Rühl / Thomas Rühl", "n": 7, "sum": "7:3"}, {"pair": "Dirk Thinnes / Maurice Dincher", "n": 3, "sum": "2:1"}, {"pair": "Steffen Sieren / Dirk Thinnes", "n": 3, "sum": "2:1"}, {"pair": "Steffen Sieren / Maurice Dincher", "n": 2, "sum": "2:0"}, {"pair": "Thomas Rühl / Alexander Wolf", "n": 1, "sum": "0:1"}], "tot": {"einzel": "40:37", "doppel": "14:13", "gesamt": "54:50"}}, {"einzel": [{"rank": "2.1", "name": "Maurice Dincher", "n": 4, "pos": ["1:3", "1:3", "", "", "", ""], "sum": "2:6"}, {"rank": "2.2", "name": "Alexander Wolf", "n": 7, "pos": ["1:6", "3:3", "", "", "", ""], "sum": "4:9"}, {"rank": "2.3", "name": "Martin Hensgen", "n": 6, "pos": ["1:3", "0:4", "1:1", "0:2", "", ""], "sum": "2:10"}, {"rank": "2.4", "name": "Sven Lemke", "n": 0, "pos": ["", "", "", "", "", ""], "sum": "0:0"}, {"rank": "2.5", "name": "Florian Sünnen", "n": 7, "pos": ["0:1", "0:1", "2:2", "1:4", "", ""], "sum": "3:8"}, {"rank": "2.6", "name": "Bernd Müller", "n": 5, "pos": ["", "", "2:2", "1:1", "1:0", "1:0"], "sum": "5:3"}, {"rank": "2.7", "name": "Nathalie Wilhelmy", "n": 0, "pos": ["", "", "", "", "", ""], "sum": "0:0"}, {"rank": "2.8", "name": "Fabian Trinkaus", "n": 0, "pos": ["", "", "", "", "", ""], "sum": "0:0"}, {"rank": "2.9", "name": "Harald Rieß", "n": 7, "pos": ["", "", "1:1", "0:1", "1:1", "5:0"], "sum": "7:3"}, {"rank": "2.10", "name": "Heiko Sünnen", "n": 3, "pos": ["", "", "", "0:1", "0:1", "1:1"], "sum": "1:3"}, {"rank": "2.11", "name": "Marius Werner", "n": 0, "pos": ["", "", "", "", "", ""], "sum": "0:0"}, {"rank": "2.12", "name": "Andreas Pfeiffer", "n": 3, "pos": ["", "", "", "", "0:2", "0:1"], "sum": "0:3"}, {"rank": "2.16", "name": "Norbert Kiefer", "n": 1, "pos": ["", "", "0:1", "", "", ""], "sum": "0:1"}, {"rank": "2.18", "name": "Michael Niggemann", "n": 4, "pos": ["", "", "", "", "0:3", "0:1"], "sum": "0:4"}], "doppel": [{"pair": "Alexander Wolf / Bernd Müller", "n": 4, "sum": "3:2"}, {"pair": "Martin Hensgen / Florian Sünnen", "n": 3, "sum": "2:1"}, {"pair": "Maurice Dincher / Florian Sünnen", "n": 2, "sum": "1:1"}, {"pair": "Harald Rieß / Heiko Sünnen", "n": 2, "sum": "1:1"}, {"pair": "Maurice Dincher / Michael Niggemann", "n": 2, "sum": "0:2"}, {"pair": "Alexander Wolf / Martin Hensgen", "n": 2, "sum": "0:2"}, {"pair": "Harald Rieß / Andreas Pfeiffer", "n": 2, "sum": "0:2"}, {"pair": "Martin Hensgen / Harald Rieß", "n": 1, "sum": "1:0"}, {"pair": "Florian Sünnen / Harald Rieß", "n": 1, "sum": "0:1"}, {"pair": "Alexander Wolf / Andreas Pfeiffer", "n": 1, "sum": "0:1"}, {"pair": "Heiko Sünnen / Norbert Kiefer", "n": 1, "sum": "0:1"}, {"pair": "Bernd Müller / Michael Niggemann", "n": 1, "sum": "0:1"}, {"pair": "Harald Rieß / Michael Niggemann", "n": 1, "sum": "0:1"}], "tot": {"kampflosE": "0:1", "einzel": "24:51", "kampflosD": "0:1", "doppel": "8:17", "gesamt": "32:68"}}];
 const MIN_PLAYERS = 6;
 
-const state = { db: null, canWrite: false, players: {}, responses: {}, meId: null, mode: 'login', busy: false, error: '', loaded: false, team: 0, view: 'next', loginOpen: false, mePin: '', admin: false, adminOpen: false, confirmDel: null, adminMsg: '', notes: {}, events: {}, openNotes: new Set(), drafts: {} };
+const state = { db: null, canWrite: false, players: {}, responses: {}, meId: null, mode: 'login', busy: false, error: '', loaded: false, team: 0, view: 'next', loginOpen: false, mePin: '', admin: false, adminOpen: false, confirmDel: null, adminMsg: '', notes: {}, events: {}, tickerText: '', openNotes: new Set(), drafts: {} };
 function currentGames() { return (TEAMS[state.team] || TEAMS[0]).games; }
 function loadTeam() {
   state.team = TEAMS.length > 1 ? -1 : 0;
@@ -843,14 +843,15 @@ function tickerItems() {
 }
 function renderTicker() {
   const box = $('ticker');
-  const items = tickerItems();
-  const key = JSON.stringify(items.map((i) => [i.label, i.g.opp, i.g.home, i.g.result]));
-  if (!items.length) { box.hidden = true; box.dataset.key = ''; return; }
+  const custom = (state.tickerText || '').trim();
+  const items = custom ? [] : tickerItems();
+  const key = custom ? 'c:' + custom : JSON.stringify(items.map((i) => [i.label, i.g.opp, i.g.home, i.g.result]));
+  if (!items.length && !custom) { box.hidden = true; box.dataset.key = ''; return; }
   box.hidden = false;
   if (box.dataset.key === key) return;
   box.dataset.key = key;
   const seg = (hide) => {
-    const el = h('span', hide ? { class: 'seg', 'aria-hidden': 'true' } : { class: 'seg' }, '🏓 Letzte Ergebnisse: ');
+    const el = h('span', hide ? { class: 'seg', 'aria-hidden': 'true' } : { class: 'seg' }, custom ? '🏓 ' + custom : '🏓 Letzte Ergebnisse: ');
     items.forEach((i, k) => {
       const a = i.g.result[0], b = i.g.result[1];
       const cls = a > b ? 'w' : a < b ? 'l' : 'd';
@@ -859,9 +860,9 @@ function renderTicker() {
     });
     return el;
   };
-  const len = items.reduce((n, i) => n + i.label.length + i.g.opp.length + 40, 20);
+  const len = custom ? custom.length + 20 : items.reduce((n, i) => n + i.label.length + i.g.opp.length + 40, 20);
   box.style.setProperty('--dur', Math.max(18, Math.round(len * 0.2)) + 's');
-  box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Letzte Ergebnisse');
+  box.setAttribute('role', 'region'); box.setAttribute('aria-label', custom ? 'Laufschrift' : 'Letzte Ergebnisse');
   box.replaceChildren(h('div', { class: 'track' }, seg(false), seg(true)));
 }
 
@@ -946,6 +947,7 @@ function renderAdmin() {
   if (state.adminMsg) d.append(h('p', { class: 'msg' }, state.adminMsg));
   adminEventsBlock(d);
   adminRemindBlock(d);
+  adminTickerBlock(d);
   adminWalnutBlock(d);
   adminUploadBlock(d);
   (state.sync || []).forEach((t) => d.append(h('p', { class: 'note' }, 'Termine ' + t.club + ': ' + (t.error ? 'Problem – ' + t.error : 'in Ordnung') + (t.okAt ? ' · zuletzt geholt ' + fmtTime(t.okAt) : ''))));
@@ -1372,6 +1374,8 @@ state.walnut = null; state.wOpen = false; state.wAdmin = { open: false, msg: '',
 async function loadWalnut() {
   const j = await api('walnut');
   if (j.ok) state.walnut = j.walnut || null;
+  const t = await api('ticker');
+  if (t.ok && t.text !== state.tickerText) { state.tickerText = t.text || ''; render(); }
 }
 function ytId(u) {
   try {
@@ -1463,6 +1467,30 @@ function adminWalnutBlock(d) {
     h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', disabled: state.busy || !a.link.trim(), onclick: () => adminSaveWalnut({ kind: 'video', url: a.link.trim() }) }, 'Video-Link speichern')),
     h('p', { class: 'note' }, 'Text unter dem Bild:'), cap,
     h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: openWalnut }, 'Ansehen'), w ? h('button', { class: 'btn', type: 'button', disabled: state.busy, onclick: adminDeleteWalnut }, 'Entfernen') : null),
+    a.msg ? h('p', { class: 'msg' }, a.msg) : null);
+  d.append(box);
+}
+
+/* ---------- Laufschrift pflegen (Admin) ---------- */
+state.tkAdmin = { open: false, text: null, msg: '' };
+async function adminSaveTicker(text) {
+  if (state.busy) return;
+  state.busy = true; state.tkAdmin.msg = ''; render();
+  const j = await api('admin', { password: adminPw(), op: 'saveTicker', text });
+  state.busy = false;
+  if (j.ok) { state.tickerText = j.text; state.tkAdmin.text = null; state.tkAdmin.msg = j.text ? 'Gespeichert. Die Laufschrift zeigt jetzt deinen Text.' : 'Der Text ist leer. Die Laufschrift zeigt wieder die letzten Ergebnisse.'; } else state.tkAdmin.msg = j.message;
+  render();
+}
+function adminTickerBlock(d) {
+  const a = state.tkAdmin;
+  const cur = a.text === null ? state.tickerText : a.text;
+  const box = h('details', { class: 'upl evadmin', ontoggle: (e) => { a.open = e.target.open; } }, h('summary', null, 'Laufschrift'));
+  if (a.open) box.setAttribute('open', '');
+  box.append(h('p', { class: 'note' }, 'Eigener Text für die Laufschrift. Wenn das Feld leer ist, laufen die letzten Ergebnisse.'),
+    h('textarea', { class: 'field', id: 'tk-text', rows: '3', maxlength: '300', placeholder: 'z. B. Weihnachtsfeier am 19.12. im Vereinsheim, bitte zusagen!', 'aria-label': 'Text der Laufschrift', oninput: (e) => { a.text = e.target.value; } }, cur),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn primary', type: 'button', disabled: state.busy, onclick: () => adminSaveTicker(a.text === null ? state.tickerText : a.text) }, 'Speichern'),
+      h('button', { class: 'btn', type: 'button', disabled: state.busy || !state.tickerText, onclick: () => { a.text = ''; adminSaveTicker(''); } }, 'Leeren (Ergebnisse zeigen)')),
     a.msg ? h('p', { class: 'msg' }, a.msg) : null);
   d.append(box);
 }

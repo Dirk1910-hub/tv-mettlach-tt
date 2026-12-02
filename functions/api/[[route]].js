@@ -293,6 +293,10 @@ export async function onRequest({ request, env, params }) {
     if (request.method === 'GET' && route === 'data') return out(await readAll(env));
     if (request.method === 'GET' && route === 'schedule') return out(await readSchedule(env));
     if (request.method === 'GET' && route === 'league') return out(await readLeague(env));
+    if (request.method === 'GET' && route === 'ticker') {
+      const row = await env.DB.prepare("SELECT val FROM sync WHERE k = 'ticker'").first();
+      return out({ ok: true, text: row ? row.val : '' });
+    }
     if (request.method === 'GET' && route === 'walnut') {
       const row = await env.DB.prepare("SELECT val, at FROM sync WHERE k = 'walnut'").first();
       let w = null; try { w = row ? JSON.parse(row.val) : null; } catch (e) { /* ignorieren */ }
@@ -415,6 +419,13 @@ export async function onRequest({ request, env, params }) {
         return out({ ok: true, contacts: cs.results.map((c) => ({ pid: c.pid, name: c.name, teams: c.teams, email: c.email, remind: !!c.remind })), mailReady: !!(env.BREVO_KEY && env.MAIL_FROM), cronReady: !!env.REMIND_KEY });
       }
       if (b.op === 'remind') return out(await runRemind(env, new URL(request.url).origin, { send: b.send === true, force: true }));
+      if (b.op === 'saveTicker') {
+        const text = typeof b.text === 'string' ? b.text.trim().replace(/\s+/g, ' ') : null;
+        if (text === null || text.length > 300) return fail('input', 'Der Text darf höchstens 300 Zeichen lang sein.');
+        if (!text) await env.DB.prepare("DELETE FROM sync WHERE k = 'ticker'").run();
+        else await env.DB.prepare("INSERT OR REPLACE INTO sync (k, val, at, ok_at, err) VALUES ('ticker', ?, ?, ?, NULL)").bind(text, Date.now(), Date.now()).run();
+        return out({ ok: true, text });
+      }
       if (b.op === 'saveWalnut') {
         let val;
         if (b.kind === 'image') {
