@@ -344,6 +344,35 @@ details.login[open], details.admin[open] { padding-bottom: 12px; }
 .uplist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
 .uplist li.good { color: var(--yes); }
 .uplist li.bad { color: var(--no); }
+
+/* ---------- Startbildschirm: Dein nächstes Spiel ---------- */
+#focus { display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px; }
+#focus:empty { display: none; }
+.focus { background: var(--surface); border: 2px solid var(--table); border-radius: 16px; overflow: hidden; }
+.focus .fband { background: var(--table); color: var(--on-table); padding: 8px 16px; font-weight: 600; font-size: 0.95rem; }
+.focus .fbody { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.focus h2 { margin: 0; font-family: var(--font-head); font-size: 1.7rem; line-height: 1.1; }
+.focus .fmeta { margin: 0; color: var(--muted); font-size: 0.98rem; }
+.focus .fwhen { margin: 0; font-size: 1.1rem; font-weight: 600; }
+.bigbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.bigbtn { min-height: 64px; border-radius: 14px; font: 700 1.2rem var(--font-body); cursor: pointer; border: 2px solid; background: var(--surface); }
+.bigbtn.yes { color: var(--yes); border-color: var(--yes); }
+.bigbtn.no { color: var(--no); border-color: var(--no); }
+.bigbtn.yes[aria-pressed="true"] { background: var(--yes); color: var(--on-yes); }
+.bigbtn.no[aria-pressed="true"] { background: var(--no); color: var(--on-no); }
+.bigbtn:disabled { opacity: 0.55; cursor: default; }
+.thanks { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--yes-bg); color: var(--yes); font-weight: 600; }
+.thanks.n { background: var(--no-bg); color: var(--no); }
+.fcount { display: flex; align-items: baseline; gap: 10px; padding: 10px 12px; border-radius: 10px; font-weight: 700; }
+.fcount .num { font-family: var(--font-head); font-size: 2rem; line-height: 1; }
+.fcount.red { background: var(--no-bg); color: var(--no); }
+.fcount.green { background: var(--yes-bg); color: var(--yes); }
+.fwho { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 0.98rem; }
+.fwho li { display: grid; grid-template-columns: 6.8em 1fr; gap: 6px; }
+.fwho .y b { color: var(--yes); } .fwho .n b { color: var(--no); } .fwho .o b { color: var(--muted); }
+.welcome { padding: 14px 16px; border-radius: 14px; }
+.welcome h2 { margin: 0 0 4px; font-family: var(--font-head); font-size: 1.6rem; }
+.welcome p { margin: 0; }
 </style>
 </head>
 <body>
@@ -366,6 +395,8 @@ details.login[open], details.admin[open] { padding-bottom: 12px; }
   <p id="today" class="today"></p>
 
   <div id="ticker" class="ticker" hidden></div>
+
+  <section id="focus" aria-label="Dein nächstes Spiel"></section>
 
   <div class="accwrap"><section id="account" aria-label="Anmeldung"></section><button class="walnut" id="walnut-btn" type="button" aria-label="Nussecke antippen für eine Überraschung"><svg viewBox="0 0 48 44" aria-hidden="true"><ellipse cx="25" cy="41" rx="17" ry="2.4" fill="rgba(0,0,0,.2)"/><path d="M6 38L6 6L43 38z" fill="#d9a25a" stroke="#5a3320" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 33.5L9 14L31.5 33.5z" fill="#b9772f"/><g fill="#f3d9a4" stroke="#8d561f" stroke-width=".9"><ellipse cx="12.5" cy="19.5" rx="3" ry="1.7" transform="rotate(-30 12.5 19.5)"/><ellipse cx="13" cy="27" rx="3" ry="1.7" transform="rotate(25 13 27)"/><ellipse cx="19.5" cy="29.5" rx="3" ry="1.7" transform="rotate(-8 19.5 29.5)"/><ellipse cx="18.5" cy="23.5" rx="2.8" ry="1.6" transform="rotate(35 18.5 23.5)"/><ellipse cx="26" cy="31.5" rx="2.4" ry="1.4"/></g><path d="M6 38H43" stroke="#5a3320" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg></button></div>
   
@@ -513,7 +544,7 @@ function renderAccount() {
     state.error ? h('p', { class: 'msg' }, state.error) : null,
     names.length ? h('button', { class: 'btn link', type: 'button', onclick: () => { state.mode = reg ? 'login' : 'register'; state.error = ''; render(); } }, reg ? 'Ich habe schon einen Namen' : 'Neu dabei? Name anlegen') : null,
     h('p', { class: 'note' }, 'Die PIN schützt vor Versehen. Nach 10 falschen Versuchen gibt es eine kurze Sperre. Wähle keine PIN, die du sonst irgendwo nutzt.'));
-  if (state.loginOpen || state.error) det.setAttribute('open', '');
+  det.setAttribute('open', '');
   box.append(det);
 }
 
@@ -877,6 +908,75 @@ function renderTicker() {
   box.replaceChildren(h('div', { class: 'track' }, seg(false), seg(true)));
 }
 
+/* ---------- Startbildschirm: Dein nächstes Spiel ---------- */
+function myTeams() {
+  const p = state.prof;
+  if (p && p.for === state.meId && p.loaded && p.has) return (p.saved || p.teams).slice();
+  return null;
+}
+async function focusAnswer(gameId, status) {
+  const mine = state.responses[gameId + '__' + state.meId];
+  if (mine && mine.status === status) return; /* schon so gespeichert */
+  await answer(gameId, status);
+}
+function focusCard(g, ti) {
+  const T = TEAMS[ti];
+  const date = when(g.start);
+  const days = daysUntil(date);
+  const ans = answersFor(g.id);
+  const mine = state.responses[g.id + '__' + state.meId];
+  const dayOf = g.start.slice(0, 10);
+  const clash = TEAMS.some((t) => t.games.some((o) => o.id !== g.id && o.start.slice(0, 10) === dayOf && (state.responses[o.id + '__' + state.meId] || {}).status === 'yes'));
+  const yes = ans.yes.length;
+  const missing = MIN_PLAYERS - yes;
+  const answered = new Set(ans.yes.concat(ans.no).map((r) => r.pid));
+  const open = Object.entries(state.players)
+    .filter(([id, p]) => !answered.has(id) && p.teams && p.teams.includes(String(ti))
+      && !TEAMS.some((t) => t.games.some((o) => o.id !== g.id && o.start.slice(0, 10) === dayOf && (state.responses[o.id + '__' + id] || {}).status === 'yes')))
+    .map(([, p]) => p.name).sort((a, b) => a.localeCompare(b, 'de'));
+  const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(g.hall);
+  const body = h('div', { class: 'fbody' },
+    h('h2', null, (g.home ? 'Heim gegen ' : 'Auswärts bei ') + g.opp),
+    h('p', { class: 'fwhen' }, fFull.format(date) + ', ' + timeText(g.start)),
+    h('p', { class: 'fmeta' }, g.hall + ' · ', h('a', { href: maps, target: '_blank', rel: 'noopener' }, 'Route')),
+    h('div', { class: 'bigbtns' },
+      h('button', { class: 'bigbtn yes', type: 'button', 'aria-pressed': String(!!mine && mine.status === 'yes'), disabled: state.busy || (clash && !(mine && mine.status === 'yes')), onclick: () => focusAnswer(g.id, 'yes') }, 'Ich kann'),
+      h('button', { class: 'bigbtn no', type: 'button', 'aria-pressed': String(!!mine && mine.status === 'no'), disabled: state.busy, onclick: () => focusAnswer(g.id, 'no') }, 'Ich kann nicht')));
+  if (clash && !(mine && mine.status === 'yes')) body.append(h('p', { class: 'note' }, 'Du hast an diesem Tag schon für die andere Mannschaft zugesagt.'));
+  if (mine) body.append(h('p', { class: 'thanks' + (mine.status === 'no' ? ' n' : '') }, mine.status === 'yes' ? '✓ Danke, gespeichert: Du kannst.' : '✓ Danke, gespeichert: Du kannst nicht.', h('br'), h('small', null, 'Du kannst das jederzeit ändern.')));
+  body.append(h('div', { class: 'fcount ' + (missing > 0 ? 'red' : 'green') },
+    h('span', { class: 'num' }, yes + ' von ' + MIN_PLAYERS),
+    h('span', null, missing <= 0 ? 'Mannschaft komplett' : missing === 1 ? 'Noch 1 Spieler fehlt' : 'Noch ' + missing + ' Spieler fehlen')));
+  body.append(h('ul', { class: 'fwho' },
+    h('li', { class: 'y' }, h('b', null, 'Kann:'), h('span', null, ans.yes.length ? ans.yes.map((r) => r.name).join(', ') : '–')),
+    h('li', { class: 'n' }, h('b', null, 'Kann nicht:'), h('span', null, ans.no.length ? ans.no.map((r) => r.name).join(', ') : '–')),
+    h('li', { class: 'o' }, h('b', null, 'Noch offen:'), h('span', null, open.length ? open.join(', ') : '–'))));
+  return h('article', { class: 'focus' },
+    h('div', { class: 'fband' }, 'Dein nächstes Spiel · ' + T.label + ' · ' + (days === 0 ? 'heute' : days === 1 ? 'morgen' : 'in ' + days + ' Tagen')),
+    body);
+}
+function renderFocus() {
+  const box = $('focus');
+  box.replaceChildren();
+  if (!state.db || state.view !== 'next') return;
+  const me = state.players[state.meId];
+  if (!me) {
+    if (state.loaded) box.append(h('div', { class: 'card welcome' },
+      h('h2', null, 'Hallo und willkommen!'),
+      h('p', null, 'Melde dich unten einmal an. Danach siehst du hier immer dein nächstes Spiel und sagst mit einem Tipp zu oder ab.')));
+    return;
+  }
+  const teams = myTeams() || (state.prof && state.prof.loaded ? TEAMS.map((t, i) => i) : null);
+  if (!teams) return;
+  const now = new Date();
+  teams.forEach((ti) => {
+    const T = TEAMS[ti];
+    if (!T) return;
+    const g = T.games.filter((x) => when(x.end) >= now).sort((a, b) => a.start.localeCompare(b.start))[0];
+    if (g) box.append(focusCard(g, ti));
+  });
+}
+
 function render() {
   const ae = document.activeElement;
   const keep = ae && ae.id;
@@ -887,6 +987,7 @@ function render() {
   renderToday();
   renderTicker();
   renderAccount();
+  renderFocus();
   renderAdmin();
   renderTabs();
   renderViewTabs();
@@ -1297,10 +1398,8 @@ function teamChecks(model, onchange) {
   }));
 }
 function regExtra() {
-  const email = h('input', { class: 'field', id: 'regmail', type: 'email', autocomplete: 'off', placeholder: 'E-Mail (für die Montags-Erinnerung)', 'aria-label': 'E-Mail-Adresse', value: state.reg.email, oninput: (e) => { state.reg.email = e.target.value; } });
   return h('div', { class: 'regextra' },
-    h('p', { class: 'note' }, 'Ich spiele in der (auch beide möglich):'), teamChecks(state.reg), email,
-    h('p', { class: 'note' }, 'Mit E-Mail bekommst du montags eine freundliche Erinnerung, wenn du noch nicht geantwortet hast. Die Adresse sieht nur der Admin. Du kannst dich in jeder Mail abmelden. Ohne E-Mail einfach leer lassen.'));
+    h('p', { class: 'note' }, 'Ich spiele in der (auch beide möglich):'), teamChecks(state.reg));
 }
 async function loadProfile() {
   const p = state.prof;

@@ -279,6 +279,11 @@ async function readAll(env) {
   const players = {}; pl.results.forEach((r) => { players[r.id] = { name: r.name }; });
   const responses = {}; re.results.forEach((r) => { responses[r.game_id + '__' + r.pid] = { gameId: r.game_id, pid: r.pid, name: r.name, status: r.status, at: r.at }; });
   const notes = {}; no.results.forEach((r) => { notes[r.id] = { gameId: r.game_id, pid: r.pid, name: r.name, text: r.text, at: r.at }; });
+  try {
+    /* Mannschaft je Spieler (nur 1./2., keine E-Mail) – für "Noch offen" auf dem Startbildschirm */
+    const cs = await env.DB.prepare('SELECT pid, teams FROM contacts').all();
+    cs.results.forEach((r) => { if (players[r.pid]) players[r.pid].teams = r.teams; });
+  } catch (e) { /* Tabelle "contacts" gibt es noch nicht */ }
   const events = {};
   try {
     const ev = await env.DB.prepare('SELECT id, title, kind, start, end, place, descr, aud FROM events ORDER BY start').all();
