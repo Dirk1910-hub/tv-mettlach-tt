@@ -26,10 +26,25 @@ def parse(path):
     league = re.search(r"\(([^)]*)\)\s*$", re.sub(r"\s+", " ", text.split("SUMMARY:", 1)[1].split("\n", 1)[0])).group(1)
     return club, league, games
 
+import unicodedata
+def gslug(x):
+    x = unicodedata.normalize("NFKD", str(x or "").lower())
+    x = "".join(c for c in x if not 0x300 <= ord(c) <= 0x36f)
+    return re.sub(r"^-+|-+$", "", re.sub(r"[^a-z0-9]+", "-", x))
+def stable_ids(tkey, games):
+    seen = set()
+    for g in games:
+        i = tkey + "-" + (gslug(g["round"]) or g["start"][:10]) + "-" + ("h" if g["home"] else "a") + "-" + gslug(g["opp"])
+        if i in seen:
+            i += "-" + g["start"][:10]
+        seen.add(i)
+        g["id"] = i
+
 OUT = os.environ.get("OUT", "/home/claude/mettlach-spielplan.html")
 teams = []
 for label, path, lpath in zip(sys.argv[1::3], sys.argv[2::3], sys.argv[3::3]):
     club, league, games = parse(path)
+    stable_ids('t' + str(len(teams) + 1), games)
     L = json.load(open(lpath, encoding="utf-8"))
     used = set()
     for g in games:

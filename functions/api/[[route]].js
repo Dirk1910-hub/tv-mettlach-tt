@@ -45,6 +45,34 @@ export function parseIcs(raw) {
   return { club, league, games };
 }
 
+// Feste Spiel-Kennung: unabhängig von der UID im Kalender (die kann sich bei jedem Abruf ändern)
+const gslug = (x) => String(x || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+export function stableId(tkey, g) {
+  return tkey + '-' + (gslug(g.round) || g.start.slice(0, 10)) + '-' + (g.home ? 'h' : 'a') + '-' + gslug(g.opp);
+}
+// Gibt die Spiele mit festen Kennungen zurück und eine Liste alt -> neu für geänderte Kennungen
+export function normalizeGames(tkey, games) {
+  const seen = {}; const map = {};
+  const out = games.map((g) => {
+    let id = stableId(tkey, g);
+    if (seen[id]) id += '-' + g.start.slice(0, 10);
+    seen[id] = true;
+    if (g.id !== id) map[g.id] = id;
+    return Object.assign({}, g, { id });
+  });
+  return { games: out, map };
+}
+async function migrateIds(env, map) {
+  for (const [from, to] of Object.entries(map)) {
+    if (!from || from === to || from.startsWith('ev:')) continue;
+    await env.DB.batch([
+      env.DB.prepare('UPDATE OR IGNORE responses SET game_id = ? WHERE game_id = ?').bind(to, from),
+      env.DB.prepare('DELETE FROM responses WHERE game_id = ?').bind(from),
+      env.DB.prepare('UPDATE notes SET game_id = ? WHERE game_id = ?').bind(to, from),
+    ]);
+  }
+}
+
 async function syncTeam(env, t) {
   const now = Date.now();
   const row = await env.DB.prepare('SELECT val, at, ok_at, err FROM sync WHERE k = ?').bind(t.key).first();
@@ -60,12 +88,29 @@ async function syncTeam(env, t) {
       const parsed = parseIcs(await res.text());
       if (parsed.club !== t.club) throw new Error('Falscher Kalender: "' + parsed.club + '" statt "' + t.club + '"');
       if (!parsed.games.length) throw new Error('Der Kalender enthält keine Spiele');
+      const n = normalizeGames(t.key, parsed.games); parsed.games = n.games;
       val = JSON.stringify(parsed); okAt = now;
     } catch (e) { err = String(e && e.message ? e.message : e).slice(0, 200); }
     await env.DB.prepare('INSERT OR REPLACE INTO sync (k, val, at, ok_at, err) VALUES (?, ?, ?, ?, ?)').bind(t.key, val, now, okAt, err).run();
+    if (err) val = await normalizeCached(env, t, val);
     return { t, val, okAt, err };
   }
-  return { t, val: row.val, okAt: row.ok_at, err: row.err };
+  return { t, val: await normalizeCached(env, t, row.val), okAt: row.ok_at, err: row.err };
+}
+
+// Alte Kennungen im Zwischenspeicher einmalig auf feste Kennungen umstellen (Zu-/Absagen wandern mit)
+async function normalizeCached(env, t, val) {
+  if (!val) return val;
+  try {
+    const p = JSON.parse(val);
+    const n = normalizeGames(t.key, p.games || []);
+    if (Object.keys(n.map).length) {
+      await migrateIds(env, n.map);
+      p.games = n.games; val = JSON.stringify(p);
+      await env.DB.prepare('UPDATE sync SET val = ? WHERE k = ?').bind(val, t.key).run();
+    }
+  } catch (e) { /* im Zweifel unverändert lassen */ }
+  return val;
 }
 
 async function readSchedule(env) {
